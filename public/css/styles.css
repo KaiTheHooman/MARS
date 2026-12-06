@@ -267,3 +267,272 @@ a {
         text-align: center;
     }
 }
+
+
+
+/* Booking Container */
+.booking-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 24px 0;
+    width: 100%;
+}
+
+/* Top Pill Stepper */
+.pill-stepper {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.pill-tab {
+    background-color: #ffffff;
+    border: 1px solid #EAE5DA;
+    color: #9CA3AF;
+    padding: 12px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    transition: all 0.2s;
+}
+
+.pill-tab.active {
+    background-color: #121311;
+    border-color: #121311;
+    color: #FACC15;
+}
+
+.pill-tab.completed {
+    background-color: #F2EFE7;
+    border-color: #D6CFC2;
+    color: #161715;
+}
+
+/* Main White Form Card */
+.booking-card {
+    background-color: #ffffff;
+    border: 1px solid #EAE5DA;
+    border-radius: 20px;
+    padding: 36px 40px;
+}
+
+.booking-card-header {
+    border-bottom: 1px solid #EAE5DA;
+    padding-bottom: 18px;
+    margin-bottom: 26px;
+}
+
+.booking-card-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #161715;
+}
+
+.booking-card-subtitle {
+    font-size: 13px;
+    color: #6B7280;
+    margin-top: 4px;
+}
+
+/* 2-Column Form Layout */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group-full {
+    grid-column: span 2;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1F2937;
+    margin-bottom: 8px;
+}
+
+.form-input,
+.form-select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #E5E0D5;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #161715;
+    background-color: #ffffff;
+    transition: border-color 0.2s;
+}
+
+.form-input:focus,
+.form-select:focus {
+    outline: none;
+    border-color: #121311;
+}
+
+/* Action Row & Buttons */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+}
+
+.form-actions-end {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+}
+
+.btn-dark {
+    background-color: #121311;
+    color: #FACC15;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.2s;
+}
+
+.btn-dark:hover {
+    opacity: 0.9;
+}
+
+.btn-outline {
+    background-color: #ffffff;
+    color: #161715;
+    border: 1px solid #E5E0D5;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Selection Boxes & Slots */
+.choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.choice-box {
+    border: 1.5px solid #E5E0D5;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.choice-box.selected {
+    border-color: #121311;
+    background-color: #FAF8F3;
+}
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.slot-btn {
+    padding: 10px;
+    border: 1px solid #E5E0D5;
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.slot-btn.selected {
+    background: #121311;
+    color: #FACC15;
+    border-color: #121311;
+}
+
+/* Equipment Rows */
+.equip-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid #EAE5DA;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    background: #FAF8F3;
+}
+
+.qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.qty-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid #D6CFC2;
+    background: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Summary Table */
+.summary-box {
+    background-color: #FAF8F3;
+    border: 1px solid #EAE5DA;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #EAE5DA;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 14px;
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+/* Receipt Box */
+.status-badge {
+    display: inline-block;
+    background-color: #DCFCE7;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+    .pill-stepper { grid-template-columns: repeat(2, 1fr); }
+    .form-grid, .choice-grid { grid-template-columns: 1fr; }
+    .form-group-full { grid-column: span 1; }
+    .booking-card { padding: 24px; }
+}

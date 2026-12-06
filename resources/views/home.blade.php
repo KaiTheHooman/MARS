@@ -36,7 +36,7 @@
                 <p class="hero-subtitle">
                     Reserve archery gear for practice, club training or competition. Pick it up at the range counter.
                 </p>
-                <a href="#" class="btn-primary">Book Now &rarr;</a>
+                <a href="{{ route('book') }}" class="btn-primary">Book Now &rarr;</a>
             </div>
 
             <div class="hero-right">
@@ -54,20 +54,20 @@
             <div class="grid-3">
                 <div class="card">
                     <span class="eyebrow-red">01 / RECURVE BOW</span>
-                    <h3 class="card-title">Club Recurve</h3>
-                    <p class="card-text">RM 24.00 / hour</p>
+                    <h3 class="card-title">TARGET RECURVE</h3>
+                    <p class="card-text">RM 25.00 / hour</p>
                 </div>
 
                 <div class="card">
-                    <span class="eyebrow-red">02 / RECURVE BOW</span>
-                    <h3 class="card-title">Target Recurve</h3>
-                    <p class="card-text">RM 36.00 / hour</p>
+                    <span class="eyebrow-red">02 / TRADITIONAL BOW</span>
+                    <h3 class="card-title">ROLAN SNAKE</h3>
+                    <p class="card-text">RM 5.00 / hour</p>
                 </div>
 
                 <div class="card">
                     <span class="eyebrow-red">03 / PROTECTION</span>
                     <h3 class="card-title">Safety Kit</h3>
-                    <p class="card-text">RM 12.00 / hour</p>
+                    <p class="card-text">FREE OF CHARGE (IN TERMS OF USING IN RANGE ONLY)</p>
                 </div>
             </div>
         </section>
@@ -76,8 +76,8 @@
         <section class="grid-2">
             <div class="card">
                 <span class="eyebrow-red">OPENING HOURS</span>
-                <h3 class="card-title">Tuesday–Sunday &middot; 9 AM–6 PM</h3>
-                <p class="card-text">Closed Mondays and on published closure dates.</p>
+                <h3 class="card-title">Everyday &middot; 8 AM – 9 PM</h3>
+                <p class="card-text">Closed on published closure dates.</p>
             </div>
 
             <div class="card">
