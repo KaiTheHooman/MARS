@@ -213,21 +213,97 @@
 
                     <div class="form-actions">
                         <button type="button" class="btn-outline" @click="step = 2">&larr; Back</button>
-                        <button type="button" class="btn-dark" @click="step = 4">Next: Review &amp; Price &rarr;</button>
+                        <button type="button" class="btn-dark" @click="step = 4">Next: Range Rules &rarr;</button>
                     </div>
                 </div>
 
                 <!-- ========================================== -->
-                <!-- STEP 4: Review Detail & Total Price        -->
+                <!-- STEP 4: Range Rules (Integrated)           -->
                 <!-- ========================================== -->
                 <div x-show="step === 4">
                     <span class="step-eyebrow">STEP 04 / RANGE RULES</span>
                     <div class="booking-card-header">
-                        <h2 class="booking-card-title">Review Booking Details &amp; Total Price</h2>
-                        <p class="booking-card-subtitle">Verify your venue schedule, equipment, and total charges.</p>
+                        <h2 class="booking-card-title">Read before you book</h2>
+                        <p class="booking-card-subtitle">Review the rental window, range rules and return process before checkout.</p>
                     </div>
 
-                    <div class="summary-box">
+                    <div class="rules-grid-2">
+                        <!-- Left Column: 4 Rule Cards -->
+                        <div class="rules-stack">
+                            <article class="rule-item-card">
+                                <h3 class="rule-heading"><span class="rule-num">01</span> Range safety</h3>
+                                <p class="rule-body">Staff match bow poundage to the participant's age and ability. Minors must be supervised. Never dry-fire a bow.</p>
+                            </article>
+
+                            <article class="rule-item-card">
+                                <h3 class="rule-heading"><span class="rule-num">02</span> Damage and loss</h3>
+                                <p class="rule-body">Report damage or missing items to staff. Charges may apply to lost or damaged equipment.</p>
+                            </article>
+
+                            <article class="rule-item-card">
+                                <h3 class="rule-heading"><span class="rule-num">03</span> Return and inspection</h3>
+                                <p class="rule-body">Bring all gear back to the counter by the end of your slot. Staff inspect it before closing the rental or releasing any deposit.</p>
+                            </article>
+
+                            <article class="rule-item-card">
+                                <h3 class="rule-heading"><span class="rule-num">04</span> Refunds and cancellations</h3>
+                                <p class="rule-body">Contact range support with your booking reference. Eligibility depends on the cancellation terms for your booking.</p>
+                            </article>
+                        </div>
+
+                        <!-- Right Column: Dark Time & Duration Summary Card -->
+                        <aside class="rules-dark-card">
+                            <span class="step-eyebrow" style="color: #FACC15; margin-bottom: 4px;">TIME &amp; DURATION</span>
+                            <div class="rules-duration-hero" x-text="totalDays() + (totalDays() > 1 ? ' Days' : ' Day')"></div>
+                            <div class="rules-date-sub" x-text="formatDateRange()"></div>
+
+                            <div class="rules-summary-row">
+                                <span style="color: #9CA3AF;">Start time</span>
+                                <strong style="color: #FFFFFF;" x-text="formatTime(form.start_time)"></strong>
+                            </div>
+
+                            <div class="rules-summary-row" style="border-bottom: none;">
+                                <span style="color: #9CA3AF;">End time</span>
+                                <strong style="color: #FFFFFF;" x-text="formatTime(form.end_time)"></strong>
+                            </div>
+
+                            <div class="rules-late-box">
+                                <div style="font-weight: 700; color: #FFFFFF; margin-bottom: 4px;">Late returns</div>
+                                <div>
+                                    Overdue gear may incur a late fee under the range's posted rates. Return all items by <strong style="color: #FFFFFF;" x-text="formatTime(form.end_time)"></strong>.
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <!-- Yellow Agreement Banner -->
+                    <label class="rules-agreement-box" for="agree-rules">
+                        <input type="checkbox" id="agree-rules" x-model="form.agreed_rules">
+                        <div>
+                            <strong>I have read and agree</strong>
+                            <span style="color: #6B7280; margin-left: 8px;">Required to continue</span>
+                        </div>
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" @click="step = 3">&larr; Back</button>
+                        <button type="button" class="btn-dark" :disabled="!form.agreed_rules" @click="goStep5()">
+                            Next: Review &amp; Pay &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- STEP 5: Review Detail, Total Price & Pay   -->
+                <!-- ========================================== -->
+                <div x-show="step === 5">
+                    <span class="step-eyebrow">STEP 05 / REVIEW</span>
+                    <div class="booking-card-header">
+                        <h2 class="booking-card-title">Review Booking Details &amp; Payment</h2>
+                        <p class="booking-card-subtitle">Verify your venue schedule, equipment, and select your payment method.</p>
+                    </div>
+
+                    <div class="summary-box" style="margin-bottom: 20px;">
                         <div class="summary-row"><span>Full Name</span><strong x-text="form.full_name"></strong></div>
                         <div class="summary-row"><span>NRIC &amp; Phone</span><strong x-text="form.ic_number + ' / ' + form.phone"></strong></div>
                         <div class="summary-row"><span>Category</span><strong x-text="form.category + (form.org_name ? ' (' + form.org_name + ')' : '')"></strong></div>
@@ -246,27 +322,6 @@
                                 <strong x-text="'RM ' + (bow.qty * bow.rate * totalDays()).toFixed(2)"></strong>
                             </div>
                         </template>
-
-                        <div class="summary-total">
-                            <span>Total Payment Price</span>
-                            <span x-text="'RM ' + grandTotal().toFixed(2)"></span>
-                        </div>
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="button" class="btn-outline" @click="step = 3">&larr; Back</button>
-                        <button type="button" class="btn-dark" @click="step = 5">Next: Final Review &amp; Pay &rarr;</button>
-                    </div>
-                </div>
-
-                <!-- ========================================== -->
-                <!-- STEP 5: Final Detail & Pay                 -->
-                <!-- ========================================== -->
-                <div x-show="step === 5">
-                    <span class="step-eyebrow">STEP 05 / REVIEW</span>
-                    <div class="booking-card-header">
-                        <h2 class="booking-card-title">Final Confirmation &amp; Payment</h2>
-                        <p class="booking-card-subtitle">Confirm terms and select your payment method to complete booking.</p>
                     </div>
 
                     <div class="form-grid" style="margin-bottom: 20px;">
@@ -397,6 +452,8 @@
                 end_date: '',
                 start_time: '08:00',
                 end_time: '18:00',
+                want_equipment: false,
+                agreed_rules: false,
                 payment_method: 'FPX Online Banking',
                 agreed: false
             },
@@ -440,6 +497,14 @@
                 this.step = 3;
             },
 
+            goStep5() {
+                if (!this.form.agreed_rules) {
+                    alert('Please tick "I have read and agree" to continue.');
+                    return;
+                }
+                this.step = 5;
+            },
+
             totalDays() {
                 if (!this.form.start_date || !this.form.end_date) return 1;
                 const start = new Date(this.form.start_date);
@@ -447,6 +512,14 @@
                 const diffTime = end - start;
                 const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
                 return diffDays > 0 ? diffDays : 1;
+            },
+
+            formatDateRange() {
+                if (!this.form.start_date) return '';
+                if (!this.form.end_date || this.form.start_date === this.form.end_date) {
+                    return this.form.start_date;
+                }
+                return `${this.form.start_date} to ${this.form.end_date}`;
             },
 
             venueTotal() {

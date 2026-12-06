@@ -607,3 +607,118 @@ a {
     .form-group-full { grid-column: span 1; }
     .booking-card { padding: 24px; }
 }
+
+/* ==========================================================================
+   Step 04: Range Rules Layout & Cards
+   ========================================================================== */
+.rules-grid-2 {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.rules-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rule-item-card {
+    background-color: #FAF8F3;
+    border: 1px solid #EAE5DA;
+    border-radius: 12px;
+    padding: 16px 20px;
+}
+
+.rule-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #161715;
+}
+
+.rule-num {
+    color: #D97706;
+    font-weight: 800;
+    font-size: 13.5px;
+}
+
+.rule-body {
+    margin: 0;
+    font-size: 13.5px;
+    color: #4B5563;
+    line-height: 1.5;
+}
+
+.rules-dark-card {
+    background-color: #121311;
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.rules-duration-hero {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 4px 0 2px;
+}
+
+.rules-date-sub {
+    font-size: 13.5px;
+    color: #D1D5DB;
+    margin-bottom: 14px;
+}
+
+.rules-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 13.5px;
+}
+
+.rules-late-box {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12.5px;
+    color: #D1D5DB;
+    line-height: 1.5;
+}
+
+.rules-agreement-box {
+    margin-top: 20px;
+    background-color: #FEF9C3;
+    border: 1px solid #FDE047;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.rules-agreement-box input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #121311;
+    cursor: pointer;
+}
+
+.btn-dark:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .rules-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
