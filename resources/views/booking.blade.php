@@ -28,274 +28,213 @@
         </div>
     </header>
 
-    <!-- Main Booking Wizard -->
-    <main class="booking-container" x-data="majraBooking()">
+    <!-- Alpine Wrapper covering both the Full-Width Stepper Bar & Main Booking Card -->
+    <div x-data="majraBooking()">
 
-        <!-- 6 Pill Tabs -->
-        <div class="pill-stepper">
-            <template x-for="(label, index) in stepLabels" :key="index">
-                <div class="pill-tab"
-                     :class="step === index + 1 ? 'active' : (step > index + 1 ? 'completed' : '')"
-                     x-text="(index + 1) + '. ' + label">
+        <!-- Top Horizontal Stepper Bar (Flush under Navbar) -->
+        <div class="wizard-stepper-bar">
+            <template x-for="(label, idx) in stepLabels" :key="idx">
+                <div style="display: inline-flex; align-items: center; gap: 8px;">
+                    <div class="wizard-step-item"
+                         :class="{
+                             'active': step === idx + 1,
+                             'completed': step > idx + 1
+                         }">
+                        <span class="step-num" x-text="String(idx + 1).padStart(2, '0')"></span>
+                        <span x-text="label"></span>
+                    </div>
+                    <span class="wizard-step-arrow" x-show="idx < stepLabels.length - 1">&rsaquo;</span>
                 </div>
             </template>
         </div>
 
-        <!-- White Form Card -->
-        <div class="booking-card">
+        <!-- Main Booking Wizard -->
+        <main class="booking-container" style="padding-top: 0;">
 
-            <!-- ========================================== -->
-            <!-- STEP 1: Credentials                        -->
-            <!-- ========================================== -->
-            <div x-show="step === 1">
-                <div class="booking-card-header">
-                    <h2 class="booking-card-title">Enter Booking Credentials</h2>
-                    <p class="booking-card-subtitle">Required for venue reservation and NRIC verification.</p>
-                </div>
+            <!-- 6 Pill Tabs
+            <div class="pill-stepper">
+                <template x-for="(label, index) in stepLabels" :key="index">
+                    <div class="pill-tab"
+                         :class="step === index + 1 ? 'active' : (step > index + 1 ? 'completed' : '')"
+                         x-text="(index + 1) + '. ' + label">
+                    </div>
+                </template>
+            </div> -->
 
-                <div class="form-grid">
-                    <div>
-                        <label class="form-label">Full Name *</label>
-                        <input type="text" class="form-input" x-model="form.full_name" placeholder="e.g., Muhammad Hafiz">
+            <!-- White Form Card -->
+            <div class="booking-card">
+
+                <!-- ========================================== -->
+                <!-- STEP 1: Credentials                        -->
+                <!-- ========================================== -->
+                <div x-show="step === 1">
+                    <span class="step-eyebrow">STEP 01 / DETAILS</span>
+                    <div class="booking-card-header">
+                        <h2 class="booking-card-title">Enter Booking Credentials</h2>
+                        <p class="booking-card-subtitle">Required for venue reservation and NRIC verification.</p>
                     </div>
 
-                    <div>
-                        <label class="form-label">NRIC Number *</label>
-                        <input type="text" class="form-input" x-model="form.ic_number" placeholder="e.g., 950812-10-5544">
-                    </div>
-
-                    <div>
-                        <label class="form-label">Contact Number *</label>
-                        <input type="text" class="form-input" x-model="form.phone" placeholder="e.g., 012-3456789">
-                    </div>
-
-                    <div>
-                        <label class="form-label">Booking Category *</label>
-                        <select class="form-select" x-model="form.category">
-                            <option value="Individual">Individual</option>
-                            <option value="Archery Club">Archery Club</option>
-                            <option value="Organization">Organization</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group-full" x-show="form.category !== 'Individual'">
-                        <label class="form-label">Club / Organization Name *</label>
-                        <input type="text" class="form-input" x-model="form.org_name" placeholder="e.g., Selangor Archery Club / Acme Corp">
-                    </div>
-                </div>
-
-                <div class="form-actions-end">
-                    <button type="button" class="btn-dark" @click="goStep2()">
-                        Next: Event &amp; Schedule &rarr;
-                    </button>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- STEP 2: Event & Schedule (Venue Only)      -->
-            <!-- ========================================== -->
-            <div x-show="step === 2">
-                <div class="booking-card-header">
-                    <h2 class="booking-card-title">Venue Event &amp; Schedule</h2>
-                    <p class="booking-card-subtitle">
-                        Venue Rate: <strong>RM 300.00 / day</strong> &middot; Operating Hours: <strong>Open Daily, 8:00 AM – 9:00 PM</strong> (Closed only on published notice dates).
-                    </p>
-                </div>
-
-                <div class="form-grid">
-                    <div>
-                        <label class="form-label">Event Purpose *</label>
-                        <input type="text" class="form-input" x-model="form.event_purpose" placeholder="e.g., Mini Tournament, Club Training, Team Building">
-                    </div>
-
-                    <div>
-                        <label class="form-label">Estimated Pax *</label>
-                        <input type="number" min="1" max="100" class="form-input" x-model.number="form.pax" placeholder="e.g., 20">
-                    </div>
-
-                    <div>
-                        <label class="form-label">Start Date *</label>
-                        <input type="date" class="form-input" x-model="form.start_date" :min="today"
-                               @change="if(form.end_date && form.end_date < form.start_date) form.end_date = form.start_date">
-                    </div>
-
-                    <div>
-                        <label class="form-label">End Date *</label>
-                        <input type="date" class="form-input" x-model="form.end_date" :min="form.start_date || today">
-                    </div>
-
-                    <div>
-                        <label class="form-label">Start Time (Earliest 8:00 AM) *</label>
-                        <input type="time" class="form-input" x-model="form.start_time" min="08:00" max="21:00">
-                    </div>
-
-                    <div>
-                        <label class="form-label">End Time (Cannot exceed 9:00 PM) *</label>
-                        <input type="time" class="form-input" x-model="form.end_time" min="08:00" max="21:00">
-                        <p x-show="timeError" style="color: #DC2626; font-size: 12px; margin-top: 6px; font-weight: 600;" x-text="timeError"></p>
-                    </div>
-                </div>
-
-                <!-- Live Day Count Preview -->
-                <div x-show="form.start_date && form.end_date"
-                     style="margin-top: 20px; background: #FAF8F3; border: 1px solid #EAE5DA; padding: 14px 18px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
-                    <span>Duration: <strong x-text="totalDays() + (totalDays() > 1 ? ' Days' : ' Day')"></strong> (RM 300.00 / day)</span>
-                    <strong>Venue Subtotal: RM <span x-text="venueTotal().toFixed(2)"></span></strong>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn-outline" @click="step = 1">&larr; Back</button>
-                    <button type="button" class="btn-dark" @click="goStep3()">Next: Equipment Rental &rarr;</button>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- STEP 3: Confirmation Equipment Rental      -->
-            <!-- ========================================== -->
-            <div x-show="step === 3">
-                <div class="booking-card-header">
-                    <h2 class="booking-card-title">Confirm Equipment Rental (Optional)</h2>
-                    <p class="booking-card-subtitle">Equipment is strictly for on-premise range use only.</p>
-                </div>
-
-                <!-- Checkbox Toggle to Show/Hide Equipment -->
-                <label style="display: flex; align-items: center; gap: 12px; padding: 16px; background: #FAF8F3; border: 1.5px solid #E5E0D5; border-radius: 12px; cursor: pointer; margin-bottom: 20px;">
-                    <input type="checkbox" x-model="form.want_equipment"
-                           @change="if(!form.want_equipment) bows.forEach(b => b.qty = 0)"
-                           style="width: 18px; height: 18px; accent-color: #121311;">
-                    <div>
-                        <strong style="font-size: 14px; display: block;">Yes, I want to rent archery equipment for this event</strong>
-                        <span style="font-size: 12px; color: #6B7280;">Tick this box to choose bows (Rolan Snake, Compound, or Recurve).</span>
-                    </div>
-                </label>
-
-                <!-- Bow List (Only shows when ticked) -->
-                <div x-show="form.want_equipment">
-                    <label class="form-label">Select Bow Type &amp; Quantity</label>
-                    <template x-for="bow in bows" :key="bow.id">
-                        <div class="equip-row">
-                            <div>
-                                <strong style="font-size: 14px;" x-text="bow.name"></strong>
-                                <div style="font-size: 12px; color: #6B7280;"
-                                     x-text="'Rental Rate: RM ' + bow.rate.toFixed(2) + ' / bow / day'"></div>
-                            </div>
-                            <div class="qty-controls">
-                                <button type="button" class="qty-btn" @click="if(bow.qty > 0) bow.qty--">-</button>
-                                <span style="font-weight: 700; min-width: 20px; text-align: center;" x-text="bow.qty"></span>
-                                <button type="button" class="qty-btn" @click="bow.qty++">+</button>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn-outline" @click="step = 2">&larr; Back</button>
-                    <button type="button" class="btn-dark" @click="step = 4">Next: Review &amp; Price &rarr;</button>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- STEP 4: Review Detail & Total Price        -->
-            <!-- ========================================== -->
-            <div x-show="step === 4">
-                <div class="booking-card-header">
-                    <h2 class="booking-card-title">Review Booking Details &amp; Total Price</h2>
-                    <p class="booking-card-subtitle">Verify your venue schedule, equipment, and total charges.</p>
-                </div>
-
-                <div class="summary-box">
-                    <div class="summary-row"><span>Full Name</span><strong x-text="form.full_name"></strong></div>
-                    <div class="summary-row"><span>NRIC &amp; Phone</span><strong x-text="form.ic_number + ' / ' + form.phone"></strong></div>
-                    <div class="summary-row"><span>Category</span><strong x-text="form.category + (form.org_name ? ' (' + form.org_name + ')' : '')"></strong></div>
-                    <div class="summary-row"><span>Event Purpose</span><strong x-text="form.event_purpose + ' (' + form.pax + ' pax)'"></strong></div>
-                    <div class="summary-row"><span>Dates</span><strong x-text="form.start_date + ' to ' + form.end_date + ' (' + totalDays() + (totalDays() > 1 ? ' Days' : ' Day') + ')'"></strong></div>
-                    <div class="summary-row"><span>Operating Hours</span><strong x-text="formatTime(form.start_time) + ' – ' + formatTime(form.end_time)"></strong></div>
-
-                    <div class="summary-row">
-                        <span x-text="'Entire Venue Rental (' + totalDays() + ' day(s) × RM 300.00)'"></span>
-                        <strong x-text="'RM ' + venueTotal().toFixed(2)"></strong>
-                    </div>
-
-                    <template x-for="bow in bows.filter(b => b.qty > 0)" :key="bow.id">
-                        <div class="summary-row">
-                            <span x-text="bow.qty + 'x ' + bow.name + ' (' + totalDays() + ' day(s))'"></span>
-                            <strong x-text="'RM ' + (bow.qty * bow.rate * totalDays()).toFixed(2)"></strong>
-                        </div>
-                    </template>
-
-                    <div class="summary-total">
-                        <span>Total Payment Price</span>
-                        <span x-text="'RM ' + grandTotal().toFixed(2)"></span>
-                    </div>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn-outline" @click="step = 3">&larr; Back</button>
-                    <button type="button" class="btn-dark" @click="step = 5">Next: Final Review &amp; Pay &rarr;</button>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- STEP 5: Final Detail & Pay                 -->
-            <!-- ========================================== -->
-            <div x-show="step === 5">
-                <div class="booking-card-header">
-                    <h2 class="booking-card-title">Final Confirmation &amp; Payment</h2>
-                    <p class="booking-card-subtitle">Confirm terms and select your payment method to complete booking.</p>
-                </div>
-
-                <div class="form-grid" style="margin-bottom: 20px;">
-                    <div class="form-group-full">
-                        <label class="form-label">Select Payment Method *</label>
-                        <select class="form-select" x-model="form.payment_method">
-                            <option value="FPX Online Banking">FPX Online Banking</option>
-                            <option value="Credit / Debit Card">Credit / Debit Card</option>
-                            <option value="TnG eWallet">TnG eWallet</option>
-                        </select>
-                    </div>
-                </div>
-
-                <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; background: #FAF8F3; padding: 14px; border-radius: 10px; border: 1px solid #EAE5DA; cursor: pointer;">
-                    <input type="checkbox" x-model="form.agreed" style="margin-top: 3px;">
-                    <span>I confirm all details are correct and agree that all rented archery equipment will <strong>not leave the Majra Archery Shop premises</strong>.</span>
-                </label>
-
-                <div class="summary-total" style="margin-top: 20px; padding: 16px; background: #121311; color: #ffffff; border-radius: 12px;">
-                    <span>Total Amount to Pay</span>
-                    <span style="color: #FACC15;" x-text="'RM ' + grandTotal().toFixed(2)"></span>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn-outline" @click="step = 4">&larr; Back</button>
-                    <button type="button" class="btn-dark" @click="confirmBooking()">Confirm &amp; Pay Now &rarr;</button>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- STEP 6: Status & Booking Reference         -->
-            <!-- ========================================== -->
-            <div x-show="step === 6">
-                <div id="pdf-receipt-box" style="padding: 16px;">
-                    <div class="booking-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+                    <div class="form-grid">
                         <div>
-                            <span class="status-badge">&#10003; BOOKING CONFIRMED</span>
-                            <h2 class="booking-card-title">Majra Archery Shop — Booking Details</h2>
-                            <p class="booking-card-subtitle">Present your Booking Reference at the main counter upon arrival.</p>
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-input" x-model="form.full_name" placeholder="e.g., Muhammad Hafiz">
                         </div>
-                        <div style="text-align: right;">
-                            <span style="font-size: 11px; color: #6B7280; font-weight: 700; letter-spacing: 0.08em; display: block;">BOOKING REFERENCE</span>
-                            <strong style="font-size: 24px; color: #121311;" x-text="bookingId"></strong>
+
+                        <div>
+                            <label class="form-label">NRIC Number *</label>
+                            <input type="text" class="form-input" x-model="form.ic_number" placeholder="e.g., 950812-10-5544">
                         </div>
+
+                        <div>
+                            <label class="form-label">Contact Number *</label>
+                            <input type="text" class="form-input" x-model="form.phone" placeholder="e.g., 012-3456789">
+                        </div>
+
+                        <div>
+                            <label class="form-label">Booking Category *</label>
+                            <select class="form-select" x-model="form.category">
+                                <option value="Individual">Individual</option>
+                                <option value="Archery Club">Archery Club</option>
+                                <option value="Organization">Organization</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group-full" x-show="form.category !== 'Individual'">
+                            <label class="form-label">Club / Organization Name *</label>
+                            <input type="text" class="form-input" x-model="form.org_name" placeholder="e.g., Selangor Archery Club / Acme Corp">
+                        </div>
+                    </div>
+
+                    <div class="form-actions-end">
+                        <button type="button" class="btn-dark" @click="goStep2()">
+                            Next: Event &amp; Schedule &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- STEP 2: Event & Schedule (Venue Only)      -->
+                <!-- ========================================== -->
+                <div x-show="step === 2">
+                    <span class="step-eyebrow">STEP 02 / EVENT &amp; SCHEDULE</span>
+                    <div class="booking-card-header">
+                        <h2 class="booking-card-title">Venue Event &amp; Schedule</h2>
+                        <p class="booking-card-subtitle">
+                            Venue Rate: <strong>RM 300.00 / day</strong> &middot; Operating Hours: <strong>Open Daily, 8:00 AM – 9:00 PM</strong> (Closed only on published notice dates).
+                        </p>
+                    </div>
+
+                    <div class="form-grid">
+                        <div>
+                            <label class="form-label">Event Purpose *</label>
+                            <input type="text" class="form-input" x-model="form.event_purpose" placeholder="e.g., Mini Tournament, Club Training, Team Building">
+                        </div>
+
+                        <div>
+                            <label class="form-label">Estimated Pax *</label>
+                            <input type="number" min="1" max="100" class="form-input" x-model.number="form.pax" placeholder="e.g., 20">
+                        </div>
+
+                        <div>
+                            <label class="form-label">Start Date *</label>
+                            <input type="date" class="form-input" x-model="form.start_date" :min="today"
+                                   @change="if(form.end_date && form.end_date < form.start_date) form.end_date = form.start_date">
+                        </div>
+
+                        <div>
+                            <label class="form-label">End Date *</label>
+                            <input type="date" class="form-input" x-model="form.end_date" :min="form.start_date || today">
+                        </div>
+
+                        <div>
+                            <label class="form-label">Start Time (Earliest 8:00 AM) *</label>
+                            <input type="time" class="form-input" x-model="form.start_time" min="08:00" max="21:00">
+                        </div>
+
+                        <div>
+                            <label class="form-label">End Time (Cannot exceed 9:00 PM) *</label>
+                            <input type="time" class="form-input" x-model="form.end_time" min="08:00" max="21:00">
+                            <p x-show="timeError" style="color: #DC2626; font-size: 12px; margin-top: 6px; font-weight: 600;" x-text="timeError"></p>
+                        </div>
+                    </div>
+
+                    <!-- Live Day Count Preview -->
+                    <div x-show="form.start_date && form.end_date"
+                         style="margin-top: 20px; background: #FAF8F3; border: 1px solid #EAE5DA; padding: 14px 18px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
+                        <span>Duration: <strong x-text="totalDays() + (totalDays() > 1 ? ' Days' : ' Day')"></strong> (RM 300.00 / day)</span>
+                        <strong>Venue Subtotal: RM <span x-text="venueTotal().toFixed(2)"></span></strong>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" @click="step = 1">&larr; Back</button>
+                        <button type="button" class="btn-dark" @click="goStep3()">Next: Equipment Rental &rarr;</button>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- STEP 3: Confirmation Equipment Rental      -->
+                <!-- ========================================== -->
+                <div x-show="step === 3">
+                    <span class="step-eyebrow">STEP 03 / EQUIPMENT</span>
+                    <div class="booking-card-header">
+                        <h2 class="booking-card-title">Confirm Equipment Rental (Optional)</h2>
+                        <p class="booking-card-subtitle">Equipment is strictly for on-premise range use only.</p>
+                    </div>
+
+                    <!-- Checkbox Toggle to Show/Hide Equipment -->
+                    <label style="display: flex; align-items: center; gap: 12px; padding: 16px; background: #FAF8F3; border: 1.5px solid #E5E0D5; border-radius: 12px; cursor: pointer; margin-bottom: 20px;">
+                        <input type="checkbox" x-model="form.want_equipment"
+                               @change="if(!form.want_equipment) bows.forEach(b => b.qty = 0)"
+                               style="width: 18px; height: 18px; accent-color: #121311;">
+                        <div>
+                            <strong style="font-size: 14px; display: block;">Yes, I want to rent archery equipment for this event</strong>
+                            <span style="font-size: 12px; color: #6B7280;">Tick this box to choose bows (Rolan Snake, Compound, or Recurve).</span>
+                        </div>
+                    </label>
+
+                    <!-- Bow List (Only shows when ticked) -->
+                    <div x-show="form.want_equipment">
+                        <label class="form-label">Select Bow Type &amp; Quantity</label>
+                        <template x-for="bow in bows" :key="bow.id">
+                            <div class="equip-row">
+                                <div>
+                                    <strong style="font-size: 14px;" x-text="bow.name"></strong>
+                                    <div style="font-size: 12px; color: #6B7280;"
+                                         x-text="'Rental Rate: RM ' + bow.rate.toFixed(2) + ' / bow / day'"></div>
+                                </div>
+                                <div class="qty-controls">
+                                    <button type="button" class="qty-btn" @click="if(bow.qty > 0) bow.qty--">-</button>
+                                    <span style="font-weight: 700; min-width: 20px; text-align: center;" x-text="bow.qty"></span>
+                                    <button type="button" class="qty-btn" @click="bow.qty++">+</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" @click="step = 2">&larr; Back</button>
+                        <button type="button" class="btn-dark" @click="step = 4">Next: Review &amp; Price &rarr;</button>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- STEP 4: Review Detail & Total Price        -->
+                <!-- ========================================== -->
+                <div x-show="step === 4">
+                    <span class="step-eyebrow">STEP 04 / RANGE RULES</span>
+                    <div class="booking-card-header">
+                        <h2 class="booking-card-title">Review Booking Details &amp; Total Price</h2>
+                        <p class="booking-card-subtitle">Verify your venue schedule, equipment, and total charges.</p>
                     </div>
 
                     <div class="summary-box">
-                        <div class="summary-row"><span>Customer Name</span><strong x-text="form.full_name"></strong></div>
-                        <div class="summary-row"><span>NRIC Number</span><strong x-text="form.ic_number"></strong></div>
-                        <div class="summary-row"><span>Contact Number</span><strong x-text="form.phone"></strong></div>
+                        <div class="summary-row"><span>Full Name</span><strong x-text="form.full_name"></strong></div>
+                        <div class="summary-row"><span>NRIC &amp; Phone</span><strong x-text="form.ic_number + ' / ' + form.phone"></strong></div>
                         <div class="summary-row"><span>Category</span><strong x-text="form.category + (form.org_name ? ' (' + form.org_name + ')' : '')"></strong></div>
                         <div class="summary-row"><span>Event Purpose</span><strong x-text="form.event_purpose + ' (' + form.pax + ' pax)'"></strong></div>
-                        <div class="summary-row"><span>Booking Dates</span><strong x-text="form.start_date + ' to ' + form.end_date + ' (' + totalDays() + (totalDays() > 1 ? ' Days' : ' Day') + ')'"></strong></div>
-                        <div class="summary-row"><span>Time</span><strong x-text="formatTime(form.start_time) + ' – ' + formatTime(form.end_time)"></strong></div>
+                        <div class="summary-row"><span>Dates</span><strong x-text="form.start_date + ' to ' + form.end_date + ' (' + totalDays() + (totalDays() > 1 ? ' Days' : ' Day') + ')'"></strong></div>
+                        <div class="summary-row"><span>Operating Hours</span><strong x-text="formatTime(form.start_time) + ' – ' + formatTime(form.end_time)"></strong></div>
+
                         <div class="summary-row">
                             <span x-text="'Entire Venue Rental (' + totalDays() + ' day(s) × RM 300.00)'"></span>
                             <strong x-text="'RM ' + venueTotal().toFixed(2)"></strong>
@@ -308,23 +247,111 @@
                             </div>
                         </template>
 
-                        <div class="summary-row"><span>Payment Status</span><strong style="color: #166534;" x-text="'PAID (' + form.payment_method + ')'"></strong></div>
-                        
                         <div class="summary-total">
-                            <span>Total Paid</span>
+                            <span>Total Payment Price</span>
                             <span x-text="'RM ' + grandTotal().toFixed(2)"></span>
                         </div>
                     </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" @click="step = 3">&larr; Back</button>
+                        <button type="button" class="btn-dark" @click="step = 5">Next: Final Review &amp; Pay &rarr;</button>
+                    </div>
                 </div>
 
-                <div class="form-actions">
-                    <a href="{{ route('home') }}" class="btn-outline">&larr; Return Home</a>
-                    <button type="button" class="btn-dark" @click="downloadPDF()">&#11015; Download PDF</button>
+                <!-- ========================================== -->
+                <!-- STEP 5: Final Detail & Pay                 -->
+                <!-- ========================================== -->
+                <div x-show="step === 5">
+                    <span class="step-eyebrow">STEP 05 / REVIEW</span>
+                    <div class="booking-card-header">
+                        <h2 class="booking-card-title">Final Confirmation &amp; Payment</h2>
+                        <p class="booking-card-subtitle">Confirm terms and select your payment method to complete booking.</p>
+                    </div>
+
+                    <div class="form-grid" style="margin-bottom: 20px;">
+                        <div class="form-group-full">
+                            <label class="form-label">Select Payment Method *</label>
+                            <select class="form-select" x-model="form.payment_method">
+                                <option value="FPX Online Banking">FPX Online Banking</option>
+                                <option value="Credit / Debit Card">Credit / Debit Card</option>
+                                <option value="TnG eWallet">TnG eWallet</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; background: #FAF8F3; padding: 14px; border-radius: 10px; border: 1px solid #EAE5DA; cursor: pointer;">
+                        <input type="checkbox" x-model="form.agreed" style="margin-top: 3px;">
+                        <span>I confirm all details are correct and agree that all rented archery equipment will <strong>not leave the Majra Archery Shop premises</strong>.</span>
+                    </label>
+
+                    <div class="summary-total" style="margin-top: 20px; padding: 16px; background: #121311; color: #ffffff; border-radius: 12px;">
+                        <span>Total Amount to Pay</span>
+                        <span style="color: #FACC15;" x-text="'RM ' + grandTotal().toFixed(2)"></span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" @click="step = 4">&larr; Back</button>
+                        <button type="button" class="btn-dark" @click="confirmBooking()">Confirm &amp; Pay Now &rarr;</button>
+                    </div>
                 </div>
+
+                <!-- ========================================== -->
+                <!-- STEP 6: Status & Booking Reference         -->
+                <!-- ========================================== -->
+                <div x-show="step === 6">
+                    <span class="step-eyebrow">STEP 06 / PAYMENT</span>
+                    <div id="pdf-receipt-box" style="padding: 16px;">
+                        <div class="booking-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+                            <div>
+                                <span class="status-badge">&#10003; BOOKING CONFIRMED</span>
+                                <h2 class="booking-card-title">Majra Archery Shop — Booking Details</h2>
+                                <p class="booking-card-subtitle">Present your Booking Reference at the main counter upon arrival.</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 11px; color: #6B7280; font-weight: 700; letter-spacing: 0.08em; display: block;">BOOKING REFERENCE</span>
+                                <strong style="font-size: 24px; color: #121311;" x-text="bookingId"></strong>
+                            </div>
+                        </div>
+
+                        <div class="summary-box">
+                            <div class="summary-row"><span>Customer Name</span><strong x-text="form.full_name"></strong></div>
+                            <div class="summary-row"><span>NRIC Number</span><strong x-text="form.ic_number"></strong></div>
+                            <div class="summary-row"><span>Contact Number</span><strong x-text="form.phone"></strong></div>
+                            <div class="summary-row"><span>Category</span><strong x-text="form.category + (form.org_name ? ' (' + form.org_name + ')' : '')"></strong></div>
+                            <div class="summary-row"><span>Event Purpose</span><strong x-text="form.event_purpose + ' (' + form.pax + ' pax)'"></strong></div>
+                            <div class="summary-row"><span>Booking Dates</span><strong x-text="form.start_date + ' to ' + form.end_date + ' (' + totalDays() + (totalDays() > 1 ? ' Days' : ' Day') + ')'"></strong></div>
+                            <div class="summary-row"><span>Time</span><strong x-text="formatTime(form.start_time) + ' – ' + formatTime(form.end_time)"></strong></div>
+                            <div class="summary-row">
+                                <span x-text="'Entire Venue Rental (' + totalDays() + ' day(s) × RM 300.00)'"></span>
+                                <strong x-text="'RM ' + venueTotal().toFixed(2)"></strong>
+                            </div>
+
+                            <template x-for="bow in bows.filter(b => b.qty > 0)" :key="bow.id">
+                                <div class="summary-row">
+                                    <span x-text="bow.qty + 'x ' + bow.name + ' (' + totalDays() + ' day(s))'"></span>
+                                    <strong x-text="'RM ' + (bow.qty * bow.rate * totalDays()).toFixed(2)"></strong>
+                                </div>
+                            </template>
+
+                            <div class="summary-row"><span>Payment Status</span><strong style="color: #166534;" x-text="'PAID (' + form.payment_method + ')'"></strong></div>
+                            
+                            <div class="summary-total">
+                                <span>Total Paid</span>
+                                <span x-text="'RM ' + grandTotal().toFixed(2)"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{{ route('home') }}" class="btn-outline">&larr; Return Home</a>
+                        <button type="button" class="btn-dark" @click="downloadPDF()">&#11015; Download PDF</button>
+                    </div>
+                </div>
+
             </div>
-
-        </div>
-    </main>
+        </main>
+    </div>
 
     <!-- Footer -->
     <footer class="footer">
@@ -342,7 +369,14 @@
     function majraBooking() {
         return {
             step: 1,
-            stepLabels: ['Credentials', 'Event & Schedule', 'Equipment', 'Review Price', 'Final & Pay', 'Confirmation'],
+            stepLabels: [
+                'Details',
+                'Event & Schedule',
+                'Equipment',
+                'Range rules',
+                'Review',
+                'Payment'
+            ],
             today: new Date().toISOString().split('T')[0],
             timeError: '',
             bookingId: '',
