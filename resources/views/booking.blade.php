@@ -218,7 +218,7 @@
                 </div>
 
                 <!-- ========================================== -->
-                <!-- STEP 4: Range Rules (Integrated)           -->
+                <!-- STEP 4: Range Rules (Rahimi)           -->
                 <!-- ========================================== -->
                 <div x-show="step === 4">
                     <span class="step-eyebrow">STEP 04 / RANGE RULES</span>
