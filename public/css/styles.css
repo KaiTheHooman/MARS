@@ -1,8 +1,13 @@
-/* Reset & Base Styles */
+/* Reset & Base Styles: Global box-sizing, font, background color, and flex layout */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+}
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 body {
@@ -12,7 +17,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     line-height: 1.5;
 }
 
@@ -21,10 +26,12 @@ a {
     color: inherit;
 }
 
-/* Navbar */
+/* Top Navbar: Dark header bar, logo sizing, navigation links, and login button */
 .navbar {
     background-color: #121311;
     color: #ffffff;
+    width: 100%;
+    margin: 0;
 }
 
 .navbar-container {
@@ -77,7 +84,7 @@ a {
     color: #121311 !important;
 }
 
-/* Main Container */
+/* Home Page Main Container: Centered wrapper for the landing page */
 .main-container {
     max-width: 1150px;
     margin: 0 auto;
@@ -85,7 +92,7 @@ a {
     width: 100%;
 }
 
-/* Hero Banner */
+/* Home Hero Banner: Dark featured banner with title, CTA button, and logo graphic */
 .hero-banner {
     background-color: #121311;
     border-radius: 24px;
@@ -160,7 +167,7 @@ a {
     color: #9CA3AF;
 }
 
-/* Sections & Cards */
+/* Home Page Sections & Info Cards: 2-column and 3-column feature grids */
 .section-block {
     margin-top: 56px;
 }
@@ -214,12 +221,13 @@ a {
     margin-top: 4px;
 }
 
-/* Footer */
+/* Global Footer: Bottom bar pinned to the bottom of the screen at any zoom */
 .footer {
     background-color: #F2EFE7;
     border-top: 1px solid #E6E1D6;
     padding: 24px 0;
-    margin-top: 64px;
+    margin-top: auto;
+    width: 100%;
 }
 
 .footer-container {
@@ -249,69 +257,15 @@ a {
     text-decoration: underline;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .hero-banner {
-        grid-template-columns: 1fr;
-        padding: 32px;
-    }
-    .hero-title {
-        font-size: 38px;
-    }
-    .grid-3, .grid-2 {
-        grid-template-columns: 1fr;
-    }
-    .footer-container {
-        flex-direction: column;
-        gap: 12px;
-        text-align: center;
-    }
-}
-
-
-
-/* Booking Container */
+/* Booking Wizard Container: Centered wrapper for the 6-step booking card */
 .booking-container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 40px 24px 0;
+    max-width: 1040px;
+    margin: 0 auto 48px auto;
+    padding: 0 24px;
     width: 100%;
 }
 
-/* Top Pill Stepper */
-/* .pill-stepper {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
-    margin-bottom: 28px;
-}
-
-.pill-tab {
-    background-color: #ffffff;
-    border: 1px solid #EAE5DA;
-    color: #9CA3AF;
-    padding: 12px 10px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-    transition: all 0.2s;
-}
-
-.pill-tab.active {
-    background-color: #121311;
-    border-color: #121311;
-    color: #FACC15;
-}
-
-.pill-tab.completed {
-    background-color: #F2EFE7;
-    border-color: #D6CFC2;
-    color: #161715;
-} */
-
-
-/* Horizontal Cream Stepper Bar */
+/* Horizontal Cream Stepper Bar: Full-width progress bar flush under the navbar */
 .wizard-stepper-bar {
     width: 100%;
     background-color: #FFF8DC;
@@ -341,7 +295,8 @@ a {
     transition: all 0.2s ease;
     cursor: default;
 }
-/* Active Step Yellow Pill */
+
+/* Active Step Yellow Pill: Highlighted pill for the current step */
 .wizard-step-item.active {
     background-color: #FACC15;
     color: #121311;
@@ -352,7 +307,7 @@ a {
     color: #121311;
 }
 
-/* Completed Step */
+/* Completed Step: Green text styling for finished steps */
 .wizard-step-item.completed {
     color: #166534;
 }
@@ -368,7 +323,7 @@ a {
     user-select: none;
 }
 
-/* Step Eyebrow Label (e.g., STEP 04 / RANGE RULES) */
+/* Step Eyebrow Label: Small uppercase red step indicator above card titles */
 .step-eyebrow {
     font-size: 11.5px;
     font-weight: 800;
@@ -379,9 +334,7 @@ a {
     display: block;
 }
 
-
-
-/* Main White Form Card */
+/* Main White Booking Card: Outer white container and header divider for all steps */
 .booking-card {
     background-color: #ffffff;
     border: 1px solid #EAE5DA;
@@ -407,7 +360,44 @@ a {
     margin-top: 4px;
 }
 
-/* 2-Column Form Layout */
+/* Step 1 Split Layout & Generative Collage Canvas: Side-by-side form and interactive art box */
+.step1-split-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.collage-box {
+    background-color: #1a1817;
+    border: 1px solid #EAE5DA;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.collage-box canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    display: block;
+}
+
+.collage-caption {
+    margin: 10px 0 2px;
+    font-size: 12px;
+    color: #d8d4ce;
+    opacity: 0.8;
+    text-align: center;
+}
+
+/* Form Inputs & 2-Column Grid: Labels, text inputs, and dropdown selects */
 .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -445,7 +435,7 @@ a {
     border-color: #121311;
 }
 
-/* Action Row & Buttons */
+/* Wizard Navigation Buttons: Back outline button and Next/Confirm dark button */
 .form-actions {
     display: flex;
     justify-content: space-between;
@@ -474,8 +464,13 @@ a {
     transition: opacity 0.2s;
 }
 
-.btn-dark:hover {
+.btn-dark:hover:not(:disabled) {
     opacity: 0.9;
+}
+
+.btn-dark:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .btn-outline {
@@ -489,7 +484,7 @@ a {
     cursor: pointer;
 }
 
-/* Selection Boxes & Slots */
+/* Selection Boxes & Time Slots: Optional selectable cards and time slot buttons */
 .choice-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -532,7 +527,7 @@ a {
     border-color: #121311;
 }
 
-/* Equipment Rows */
+/* Step 3 Equipment Rental Rows: Bow rental item cards and +/- quantity controls */
 .equip-row {
     display: flex;
     justify-content: space-between;
@@ -560,7 +555,7 @@ a {
     cursor: pointer;
 }
 
-/* Summary Table */
+/* Step 5 & 6 Summary & Receipt Table: Itemized pricing rows, total bar, and confirmed badge */
 .summary-box {
     background-color: #FAF8F3;
     border: 1px solid #EAE5DA;
@@ -589,7 +584,6 @@ a {
     font-weight: 800;
 }
 
-/* Receipt Box */
 .status-badge {
     display: inline-block;
     background-color: #DCFCE7;
@@ -601,18 +595,7 @@ a {
     margin-bottom: 12px;
 }
 
-@media (max-width: 768px) {
-    .pill-stepper { grid-template-columns: repeat(2, 1fr); }
-    .form-grid, .choice-grid { grid-template-columns: 1fr; }
-    .form-group-full { grid-column: span 1; }
-    .booking-card { padding: 24px; }
-}
-
-/*Rahimi*/
-
-/* ==========================================================================
-   Step 04: Range Rules Layout & Cards
-   ========================================================================== */
+/* Step 4 Range Rules Layout: 2-column rules list, dark schedule sidebar, and yellow agreement box */
 .rules-grid-2 {
     display: grid;
     grid-template-columns: 1.55fr 1fr;
@@ -714,13 +697,96 @@ a {
     cursor: pointer;
 }
 
-.btn-dark:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
+/* Mobile Responsive Rules: Flexible navbar, stepper bar, home grids, and stacked booking layout */
 @media (max-width: 768px) {
-    .rules-grid-2 {
+    .navbar-container {
+        height: auto;
+        padding: 14px 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .logo img {
+        height: 40px;
+    }
+
+    .nav-links {
+        gap: 14px;
+        font-size: 13px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .btn-login {
+        padding: 6px 14px;
+        font-size: 13px;
+    }
+
+    .hero-banner {
         grid-template-columns: 1fr;
+        padding: 32px;
+    }
+
+    .hero-title {
+        font-size: 38px;
+    }
+
+    .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .wizard-stepper-bar {
+        justify-content: flex-start;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+    }
+
+    .booking-container {
+        padding: 0 14px;
+        margin-bottom: 32px;
+    }
+
+    .booking-card {
+        padding: 20px 16px;
+        border-radius: 16px;
+    }
+
+    .step1-split-grid,
+    .rules-grid-2,
+    .form-grid,
+    .choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group-full {
+        grid-column: span 1;
+    }
+
+    .form-actions,
+    .form-actions-end {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .form-actions .btn-dark,
+    .form-actions .btn-outline,
+    .form-actions-end .btn-dark {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .equip-row,
+    .summary-row {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .footer-container {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
     }
 }
