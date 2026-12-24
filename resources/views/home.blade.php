@@ -20,7 +20,7 @@
                 <a href="{{ route('home') }}" class="active">Home</a>
                 <a href="{{ route('book') }}">Book</a>
                 <a href="#support">Support</a>
-                <a href="#" class="btn-login">Login</a>
+                <a href="{{ route('login') }}" class="btn-login">Login</a>
             </nav>
         </div>
     </header>
