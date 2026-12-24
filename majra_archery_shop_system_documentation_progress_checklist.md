@@ -11,7 +11,7 @@
 ## 2. Tech Stack & Architecture
 * **Backend & Database:** Laravel with **MySQL** (managed via phpMyAdmin).
 * **Frontend:** Laravel Blade views + **Alpine.js** (CDN) for UI interactivity (tabs, password toggles, live calculations).
-* **Styling:** Single plain CSS file (`public/css/style.css`) — no Vite, Tailwind, or NPM build steps.
+* **Styling:** Single plain CSS file (`public/css/styles.css`) — no Vite, Tailwind, or NPM build steps.
 * **PDF Export:** Vector-based **jsPDF + jsPDF-AutoTable** (replaces `html2pdf.js` to prevent viewport clipping and blank margins).
 * **Brand Color Palette:**
   * Dark Charcoal: `#121311`
