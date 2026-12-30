@@ -27,4 +27,15 @@ Route::middleware('auth')->group(function () {
         abort_unless(auth()->user()->role === 'member', 403);
         return view('member.dashboard');
     })->name('member.dashboard');
+    Route::post('/admin/members', [AdminDashboardController::class, 'storeMember'])
+        ->name('admin.members.store');
+    Route::delete('/admin/members/{user}', [AdminDashboardController::class, 'destroyMember'])
+        ->name('admin.members.destroy');
+    Route::patch('/admin/equipment/{equipment}/stock', [AdminDashboardController::class, 'updateStock'])
+        ->name('admin.equipment.stock');
+    Route::patch('/admin/bookings/{booking}', [AdminDashboardController::class, 'updateBooking'])
+        ->name('admin.bookings.update');
+    Route::delete('/admin/bookings/{booking}', [AdminDashboardController::class, 'destroyBooking'])
+        ->name('admin.bookings.destroy');
 });
+

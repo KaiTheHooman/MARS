@@ -61,6 +61,18 @@
 
         <!-- Tab 1: Manage Bookings -->
         <section id="tab-bookings" class="tab-panel active">
+            @if(session('success'))
+                <div class="alert-success-box">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert-error-box">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
             <div class="table-card">
                 <table class="data-table">
                     <thead>
@@ -110,9 +122,40 @@
                                     <span class="badge-confirmed">{{ strtoupper($booking->status) }}</span>
                                 </td>
                                 <td class="col-actions text-right">
-                                    <a href="#edit-{{ $booking->id }}" class="action-link action-edit">Edit</a>
+                                    <button
+                                        type="button"
+                                        class="action-link action-edit"
+                                        style="background:none; border:none; cursor:pointer; font-family:inherit;"
+                                        onclick="openEditModal(
+                                            {{ $booking->id }},
+                                            '{{ addslashes($booking->booking_ref) }}',
+                                            '{{ addslashes($booking->full_name) }}',
+                                            '{{ addslashes($booking->event_purpose) }}',
+                                            {{ $booking->estimated_pax }},
+                                            '{{ \Carbon\Carbon::parse($booking->start_date)->format('Y-m-d') }}',
+                                            '{{ \Carbon\Carbon::parse($booking->end_date)->format('Y-m-d') }}',
+                                            '{{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }}',
+                                            '{{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}',
+                                            '{{ $booking->status }}'
+                                        )"
+                                    >Edit</button>
+
                                     <a href="#pdf-{{ $booking->id }}" class="action-link action-pdf">PDF</a>
-                                    <a href="#delete-{{ $booking->id }}" class="action-link action-delete">Delete</a>
+
+                                    <form
+                                        action="{{ route('admin.bookings.destroy', $booking->id) }}"
+                                        method="POST"
+                                        style="display:inline;"
+                                        onsubmit="return confirm('Delete booking {{ $booking->booking_ref }}?');"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <button
+                                            type="submit"
+                                            class="action-link action-delete"
+                                            style="background:none; border:none; cursor:pointer; font-family:inherit;"
+                                        >Delete</button>
+                                    </form>
                                 </td>
                             </tr>
                         @empty
@@ -127,14 +170,113 @@
 
         <!-- Tab 2: Available Schedule -->
         <section id="tab-schedule" class="tab-panel">
-            <div class="table-card placeholder-card">
-                <p>Upcoming confirmed dates from database: <strong>{{ $upcomingEvents }}</strong> event(s).</p>
+            <div class="table-card schedule-header-card">
+                <div>
+                    <h3 class="card-section-title">Range Occupancy Schedule</h3>
+                    <p class="card-section-sub">Operating hours: <strong>8:00 AM – 9:00 PM daily</strong>. Dates listed below are already occupied and blocked for new bookings.</p>
+                </div>
+                <span class="status-pill">{{ $scheduledBookings->count() }} UPCOMING SLOT(S)</span>
+            </div>
+
+            <div class="table-card" style="margin-top: 20px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>DATE</th>
+                            <th>TIME SLOT</th>
+                            <th>EVENT / BOOKED BY</th>
+                            <th>REFERENCE</th>
+                            <th class="text-center">VENUE STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($scheduledBookings as $slot)
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {{ \Carbon\Carbon::parse($slot->start_date)->format('d M Y') }}
+                                        @if($slot->start_date != $slot->end_date)
+                                            &rarr; {{ \Carbon\Carbon::parse($slot->end_date)->format('d M Y') }}
+                                        @endif
+                                    </strong>
+                                </td>
+                                <td>
+                                    {{ \Carbon\Carbon::parse($slot->start_time)->format('g:i A') }} –
+                                    {{ \Carbon\Carbon::parse($slot->end_time)->format('g:i A') }}
+                                </td>
+                                <td>
+                                    <div class="customer-name">{{ $slot->event_purpose }}</div>
+                                    <div class="customer-event">{{ $slot->full_name }} ({{ $slot->estimated_pax }} pax)</div>
+                                </td>
+                                <td class="col-ref"><strong>{{ $slot->booking_ref }}</strong></td>
+                                <td class="text-center">
+                                    <span class="badge-occupied">OCCUPIED</span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="placeholder-card">No upcoming bookings. The range is fully available!</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </section>
 
         <!-- Tab 3: Manage Users (Members) -->
         <section id="tab-members" class="tab-panel">
-            <div class="table-card">
+            @if(session('success'))
+                <div class="alert-success-box">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert-error-box">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <!-- Borang Register Member -->
+            <div class="table-card member-form-card">
+                <h3 class="card-section-title">Register New Member</h3>
+                <p class="card-section-sub">Only Full Name and NRIC are required for membership discount eligibility.</p>
+
+                <form action="{{ route('admin.members.store') }}" method="POST" class="member-form-grid">
+                    @csrf
+                    <div class="member-field">
+                        <label for="full_name">Full Name *</label>
+                        <input type="text" id="full_name" name="full_name" value="{{ old('full_name') }}" placeholder="e.g., Muhammad Hafiz" required>
+                    </div>
+
+                    <div class="member-field">
+                        <label for="nric">NRIC Number *</label>
+                        <input type="text" id="nric" name="nric" value="{{ old('nric') }}" placeholder="e.g., 960515-10-4321" required>
+                    </div>
+
+                    <div class="member-field">
+                        <label for="email">Email (Optional)</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="member@email.com">
+                    </div>
+
+                    <div class="member-field">
+                        <label for="phone">Phone (Optional)</label>
+                        <input type="text" id="phone" name="phone" value="{{ old('phone') }}" placeholder="012-3456789">
+                    </div>
+
+                    <div class="member-field">
+                        <label for="discount_rate">Discount Rate (%)</label>
+                        <input type="number" id="discount_rate" name="discount_rate" value="{{ old('discount_rate', 10) }}" min="0" max="100" step="0.5">
+                    </div>
+
+                    <div class="member-field member-field-btn">
+                        <button type="submit" class="btn-primary-dark">+ Register Member</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Senarai Members -->
+            <div class="table-card" style="margin-top: 20px;">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -143,6 +285,7 @@
                             <th>EMAIL</th>
                             <th>DISCOUNT</th>
                             <th class="text-center">STATUS</th>
+                            <th class="text-right">ACTION</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -155,10 +298,17 @@
                                 <td class="text-center">
                                     <span class="badge-confirmed">{{ strtoupper($member->membership_status ?? 'ACTIVE') }}</span>
                                 </td>
+                                <td class="col-actions text-right">
+                                    <form action="{{ route('admin.members.destroy', $member->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Revoke membership for {{ $member->full_name }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="action-link action-delete" style="background:none; border:none; cursor:pointer; font-family:inherit;">Revoke</button>
+                                    </form>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="placeholder-card">No members registered yet.</td>
+                                <td colspan="6" class="placeholder-card">No members registered yet.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -168,6 +318,12 @@
 
         <!-- Tab 4: Inventory Tracking -->
         <section id="tab-inventory" class="tab-panel">
+            @if(session('success'))
+                <div class="alert-success-box">
+                    {{ session('success') }}
+                </div>
+            @endif
+
             <div class="table-card">
                 <table class="data-table">
                     <thead>
@@ -175,6 +331,7 @@
                             <th>BOW CATEGORY</th>
                             <th>RATE / DAY</th>
                             <th class="text-center">AVAILABLE STOCK</th>
+                            <th class="text-center">STATUS</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -182,13 +339,105 @@
                             <tr>
                                 <td><strong>{{ $eq->name }}</strong></td>
                                 <td>RM {{ number_format($eq->rate_per_day, 2) }}</td>
-                                <td class="text-center"><strong>{{ $eq->available_stock }}</strong></td>
+                                <td class="text-center">
+                                    <div class="stock-controls">
+                                        <form action="{{ route('admin.equipment.stock', $eq->id) }}" method="POST" style="margin: 0;">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="action" value="decrement">
+                                            <button type="submit" class="stock-btn" {{ $eq->available_stock <= 0 ? 'disabled' : '' }}>&minus;</button>
+                                        </form>
+
+                                        <span class="stock-count">{{ $eq->available_stock }}</span>
+
+                                        <form action="{{ route('admin.equipment.stock', $eq->id) }}" method="POST" style="margin: 0;">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="action" value="increment">
+                                            <button type="submit" class="stock-btn">&plus;</button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    @if($eq->available_stock > 0)
+                                        <span class="badge-confirmed">IN STOCK</span>
+                                    @else
+                                        <span class="badge-out">OUT OF STOCK</span>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
         </section>
+
+        <!-- Edit Booking Modal -->
+        <div id="editBookingModal" class="modal-backdrop" style="display: none;">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3 id="editModalTitle">Edit Booking</h3>
+                    <button type="button" class="modal-close" onclick="closeEditModal()">&times;</button>
+                </div>
+
+                <form id="editBookingForm" method="POST">
+                    @csrf
+                    @method('PATCH')
+
+                    <div class="modal-grid">
+                        <div class="member-field">
+                            <label for="edit_full_name">Full Name</label>
+                            <input type="text" id="edit_full_name" name="full_name" required>
+                        </div>
+
+                        <div class="member-field">
+                            <label for="edit_event_purpose">Event Purpose</label>
+                            <input type="text" id="edit_event_purpose" name="event_purpose" required>
+                        </div>
+
+                        <div class="member-field">
+                            <label for="edit_estimated_pax">Estimated Pax</label>
+                            <input type="number" id="edit_estimated_pax" name="estimated_pax" min="1" required>
+                        </div>
+
+                        <div class="member-field">
+                            <label for="edit_status">Status</label>
+                            <select id="edit_status" name="status" required>
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled (Triggers Refund)</option>
+                            </select>
+                        </div>
+
+                        <div class="member-field">
+                            <label for="edit_start_date">Start Date</label>
+                            <input type="date" id="edit_start_date" name="start_date" required>
+                        </div>
+
+                        <div class="member-field">
+                            <label for="edit_end_date">End Date</label>
+                            <input type="date" id="edit_end_date" name="end_date" required>
+                        </div>
+
+                        <div class="member-field">
+                            <label for="edit_start_time">Start Time</label>
+                            <input type="time" id="edit_start_time" name="start_time" min="08:00" max="21:00" required>
+                        </div>
+
+                        <div class="member-field">
+                            <label for="edit_end_time">End Time</label>
+                            <input type="time" id="edit_end_time" name="end_time" min="08:00" max="21:00" required>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="tab-btn" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn-primary-dark" style="border:none; cursor:pointer;">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </main>
 
     <script>
@@ -197,6 +446,33 @@
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        // Kekalkan tab aktif lepas redirect (contoh: ?tab=members)
+        const activeTab = new URLSearchParams(window.location.search).get('tab');
+        if (activeTab) {
+            const targetBtn = document.querySelector(`.tab-btn[onclick*="'${activeTab}'"]`);
+            if (targetBtn) switchTab(activeTab, targetBtn);
+        }
+
+        function openEditModal(id, ref, fullName, eventPurpose, pax, startDate, endDate, startTime, endTime, status) {
+            document.getElementById('editModalTitle').textContent = 'Edit Booking — ' + ref;
+            document.getElementById('editBookingForm').action = '/admin/bookings/' + id;
+
+            document.getElementById('edit_full_name').value = fullName;
+            document.getElementById('edit_event_purpose').value = eventPurpose;
+            document.getElementById('edit_estimated_pax').value = pax;
+            document.getElementById('edit_start_date').value = startDate;
+            document.getElementById('edit_end_date').value = endDate;
+            document.getElementById('edit_start_time').value = startTime;
+            document.getElementById('edit_end_time').value = endTime;
+            document.getElementById('edit_status').value = status;
+
+            document.getElementById('editBookingModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editBookingModal').style.display = 'none';
         }
     </script>
 </body>
