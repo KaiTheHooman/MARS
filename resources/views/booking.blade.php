@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Venue Booking - Majra Archery Shop</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
@@ -37,16 +38,6 @@
         <!-- Main Booking Wizard -->
         <main class="booking-container" style="padding-top: 0;">
 
-            <!-- 6 Pill Tabs
-            <div class="pill-stepper">
-                <template x-for="(label, index) in stepLabels" :key="index">
-                    <div class="pill-tab"
-                         :class="step === index + 1 ? 'active' : (step > index + 1 ? 'completed' : '')"
-                         x-text="(index + 1) + '. ' + label">
-                    </div>
-                </template>
-            </div> -->
-
             <!-- White Form Card -->
             <div class="booking-card">
 
@@ -68,12 +59,24 @@
 
                         <div>
                             <label class="form-label">NRIC Number *</label>
-                            <input type="text" class="form-input" x-model="form.ic_number" placeholder="e.g., 950812-10-5544">
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" class="form-input" x-model="form.ic_number" @blur="verifyMemberNric()" placeholder="e.g., 950812-10-5544">
+                                <button type="button" class="btn-outline" style="white-space: nowrap; padding: 0 14px;" @click="verifyMemberNric()">Check</button>
+                            </div>
+                            <p x-show="memberMessage"
+                               :style="memberDiscountRate > 0 ? 'color: #166534;' : 'color: #6B7280;'"
+                               style="font-size: 12px; margin-top: 6px; font-weight: 600;"
+                               x-text="memberMessage"></p>
                         </div>
 
                         <div>
                             <label class="form-label">Contact Number *</label>
                             <input type="text" class="form-input" x-model="form.phone" placeholder="e.g., 012-3456789">
+                        </div>
+
+                        <div>
+                            <label class="form-label">Email Address (Optional)</label>
+                            <input type="email" class="form-input" x-model="form.email" placeholder="e.g., hafiz@email.com">
                         </div>
 
                         <div>
@@ -124,12 +127,13 @@
                         <div>
                             <label class="form-label">Start Date *</label>
                             <input type="date" class="form-input" x-model="form.start_date" :min="today"
-                                   @change="if(form.end_date && form.end_date < form.start_date) form.end_date = form.start_date">
+                                   @change="if(form.end_date && form.end_date < form.start_date) form.end_date = form.start_date; checkDateConflict()">
                         </div>
 
                         <div>
                             <label class="form-label">End Date *</label>
-                            <input type="date" class="form-input" x-model="form.end_date" :min="form.start_date || today">
+                            <input type="date" class="form-input" x-model="form.end_date" :min="form.start_date || today"
+                                   @change="checkDateConflict()">
                         </div>
 
                         <div>
@@ -143,6 +147,8 @@
                             <p x-show="timeError" style="color: #DC2626; font-size: 12px; margin-top: 6px; font-weight: 600;" x-text="timeError"></p>
                         </div>
                     </div>
+
+                    <p x-show="dateConflictError" style="color: #DC2626; font-size: 13px; margin-top: 12px; font-weight: 600;" x-text="dateConflictError"></p>
 
                     <!-- Live Day Count Preview -->
                     <div x-show="form.start_date && form.end_date"
@@ -174,11 +180,11 @@
                                style="width: 18px; height: 18px; accent-color: #121311;">
                         <div>
                             <strong style="font-size: 14px; display: block;">Yes, I want to rent archery equipment for this event</strong>
-                            <span style="font-size: 12px; color: #6B7280;">Tick this box to choose bows (Rolan Snake, Compound, or Recurve).</span>
+                            <span style="font-size: 12px; color: #6B7280;">Tick this box to choose bows (live stock from Majra Archery inventory).</span>
                         </div>
                     </label>
 
-                    <!-- Bow List (Only shows when ticked) -->
+                    <!-- Bow List (Live dari MySQL) -->
                     <div x-show="form.want_equipment">
                         <label class="form-label">Select Bow Type &amp; Quantity</label>
                         <template x-for="bow in bows" :key="bow.id">
@@ -186,12 +192,12 @@
                                 <div>
                                     <strong style="font-size: 14px;" x-text="bow.name"></strong>
                                     <div style="font-size: 12px; color: #6B7280;"
-                                         x-text="'Rental Rate: RM ' + bow.rate.toFixed(2) + ' / bow / day'"></div>
+                                         x-text="'Rental Rate: RM ' + bow.rate.toFixed(2) + ' / bow / day · Available: ' + bow.stock + ' unit(s)'"></div>
                                 </div>
                                 <div class="qty-controls">
                                     <button type="button" class="qty-btn" @click="if(bow.qty > 0) bow.qty--">-</button>
                                     <span style="font-weight: 700; min-width: 20px; text-align: center;" x-text="bow.qty"></span>
-                                    <button type="button" class="qty-btn" @click="bow.qty++">+</button>
+                                    <button type="button" class="qty-btn" :disabled="bow.qty >= bow.stock" @click="if(bow.qty < bow.stock) bow.qty++">+</button>
                                 </div>
                             </div>
                         </template>
@@ -204,7 +210,7 @@
                 </div>
 
                 <!-- ========================================== -->
-                <!-- STEP 4: Range Rules (Rahimi)           -->
+                <!-- STEP 4: Range Rules                        -->
                 <!-- ========================================== -->
                 <div x-show="step === 4">
                     <span class="step-eyebrow">STEP 04 / RANGE RULES</span>
@@ -214,7 +220,6 @@
                     </div>
 
                     <div class="rules-grid-2">
-                        <!-- Left Column: 4 Rule Cards -->
                         <div class="rules-stack">
                             <article class="rule-item-card">
                                 <h3 class="rule-heading"><span class="rule-num">01</span> Range safety</h3>
@@ -237,7 +242,6 @@
                             </article>
                         </div>
 
-                        <!-- Right Column: Dark Time & Duration Summary Card -->
                         <aside class="rules-dark-card">
                             <span class="step-eyebrow" style="color: #FACC15; margin-bottom: 4px;">TIME &amp; DURATION</span>
                             <div class="rules-duration-hero" x-text="totalDays() + (totalDays() > 1 ? ' Days' : ' Day')"></div>
@@ -262,7 +266,6 @@
                         </aside>
                     </div>
 
-                    <!-- Yellow Agreement Banner -->
                     <label class="rules-agreement-box" for="agree-rules">
                         <input type="checkbox" id="agree-rules" x-model="form.agreed_rules">
                         <div>
@@ -308,6 +311,11 @@
                                 <strong x-text="'RM ' + (bow.qty * bow.rate * totalDays()).toFixed(2)"></strong>
                             </div>
                         </template>
+
+                        <div class="summary-row" x-show="discountAmount() > 0" style="color: #166534;">
+                            <span x-text="'Member Discount (' + memberDiscountRate + '%)'"></span>
+                            <strong x-text="'- RM ' + discountAmount().toFixed(2)"></strong>
+                        </div>
                     </div>
 
                     <div class="form-grid" style="margin-bottom: 20px;">
@@ -315,7 +323,6 @@
                             <label class="form-label">Select Payment Method *</label>
                             <select class="form-select" x-model="form.payment_method">
                                 <option value="FPX Online Banking">FPX Online Banking</option>
-                                <!-- <option value="Credit / Debit Card">Credit / Debit Card</option> -->
                                 <option value="TnG eWallet">TnG eWallet</option>
                             </select>
                         </div>
@@ -333,7 +340,10 @@
 
                     <div class="form-actions">
                         <button type="button" class="btn-outline" @click="step = 4">&larr; Back</button>
-                        <button type="button" class="btn-dark" @click="confirmBooking()">Confirm &amp; Pay Now &rarr;</button>
+                        <button type="button" class="btn-dark" :disabled="submitting" @click="confirmBooking()">
+                            <span x-show="!submitting">Confirm &amp; Pay Now &rarr;</span>
+                            <span x-show="submitting">Processing...</span>
+                        </button>
                     </div>
                 </div>
 
@@ -375,8 +385,13 @@
                                 </div>
                             </template>
 
+                            <div class="summary-row" x-show="discountAmount() > 0" style="color: #166534;">
+                                <span x-text="'Member Discount (' + memberDiscountRate + '%)'"></span>
+                                <strong x-text="'- RM ' + discountAmount().toFixed(2)"></strong>
+                            </div>
+
                             <div class="summary-row"><span>Payment Status</span><strong style="color: #166534;" x-text="'PAID (' + form.payment_method + ')'"></strong></div>
-                            
+
                             <div class="summary-total">
                                 <span>Total Paid</span>
                                 <span x-text="'RM ' + grandTotal().toFixed(2)"></span>
@@ -406,6 +421,21 @@
         </div>
     </footer>
 
+    @php
+        $bowsJson = $equipments->map(fn($eq) => [
+            'id' => $eq->id,
+            'name' => $eq->name,
+            'rate' => (float) $eq->rate_per_day,
+            'stock' => (int) $eq->available_stock,
+            'qty' => 0,
+        ])->values();
+
+        $bookedDatesJson = $bookedDates->map(fn($b) => [
+            'start_date' => \Carbon\Carbon::parse($b->start_date)->format('Y-m-d'),
+            'end_date' => \Carbon\Carbon::parse($b->end_date)->format('Y-m-d'),
+        ])->values();
+    @endphp
+
     <script>
     function majraBooking() {
         return {
@@ -420,16 +450,18 @@
             ],
             today: new Date().toISOString().split('T')[0],
             timeError: '',
+            dateConflictError: '',
             bookingId: '',
-            bows: [
-                { id: 1, name: 'Traditional Bow (Rolan Snake)', rate: 20, qty: 0 },
-                { id: 2, name: 'Compound Bow', rate: 40, qty: 0 },
-                { id: 3, name: 'Recurve Bow', rate: 30, qty: 0 }
-            ],
+            submitting: false,
+            memberDiscountRate: 0,
+            memberMessage: '',
+            bookedDates: @json($bookedDatesJson),
+            bows: @json($bowsJson),
             form: {
                 full_name: '',
                 ic_number: '',
                 phone: '',
+                email: '',
                 category: 'Individual',
                 org_name: '',
                 event_purpose: '',
@@ -442,6 +474,52 @@
                 agreed_rules: false,
                 payment_method: 'FPX Online Banking',
                 agreed: false
+            },
+
+            async verifyMemberNric() {
+                if (!this.form.ic_number) {
+                    this.memberDiscountRate = 0;
+                    this.memberMessage = '';
+                    return;
+                }
+
+                try {
+                    const res = await fetch("{{ route('booking.check-member') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({ nric: this.form.ic_number })
+                    });
+                    const data = await res.json();
+                    if (data.valid) {
+                        this.memberDiscountRate = data.discount_rate;
+                        this.memberMessage = `Ahli aktif dijumpai (${data.full_name}) — Diskaun ${data.discount_rate}% akan dikenakan!`;
+                    } else {
+                        this.memberDiscountRate = 0;
+                        this.memberMessage = 'Bukan ahli berdaftar (kadar harga biasa).';
+                    }
+                } catch (e) {
+                    this.memberDiscountRate = 0;
+                    this.memberMessage = '';
+                }
+            },
+
+            checkDateConflict() {
+                this.dateConflictError = '';
+                if (!this.form.start_date || !this.form.end_date) return false;
+
+                const conflict = this.bookedDates.some(b =>
+                    b.start_date <= this.form.end_date && b.end_date >= this.form.start_date
+                );
+
+                if (conflict) {
+                    this.dateConflictError = 'Maaf, tarikh yang dipilih bertembung dengan tempahan sedia ada. Sila pilih tarikh lain.';
+                    return true;
+                }
+                return false;
             },
 
             goStep2() {
@@ -469,7 +547,10 @@
                     return;
                 }
 
-                // Operating hours check: 08:00 AM to 09:00 PM (21:00)
+                if (this.checkDateConflict()) {
+                    return;
+                }
+
                 if (this.form.start_time < '08:00' || this.form.end_time > '21:00') {
                     this.timeError = 'Operating hours are 8:00 AM to 9:00 PM. End time cannot exceed 9:00 PM.';
                     return;
@@ -512,10 +593,19 @@
                 return this.totalDays() * 300;
             },
 
-            grandTotal() {
+            subtotal() {
                 const days = this.totalDays();
                 const bowTotal = this.bows.reduce((sum, b) => sum + (b.qty * b.rate * days), 0);
                 return this.venueTotal() + bowTotal;
+            },
+
+            discountAmount() {
+                if (this.memberDiscountRate <= 0) return 0;
+                return (this.subtotal() * this.memberDiscountRate) / 100;
+            },
+
+            grandTotal() {
+                return Math.max(0, this.subtotal() - this.discountAmount());
             },
 
             formatTime(time24) {
@@ -527,43 +617,66 @@
                 return `${hour12}:${m} ${ampm}`;
             },
 
-            confirmBooking() {
+            async confirmBooking() {
                 if (!this.form.agreed) {
                     alert('Please tick the confirmation checkbox first.');
                     return;
                 }
-                this.bookingId = 'MAJ-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
-                this.step = 6;
+
+                this.submitting = true;
+
+                // Bina object equipment [equipment_id => qty]
+                const equipmentPayload = {};
+                this.bows.forEach(b => {
+                    if (b.qty > 0) equipmentPayload[b.id] = b.qty;
+                });
+
+                try {
+                    const res = await fetch("{{ route('booking.store') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            full_name: this.form.full_name,
+                            email: this.form.email || 'guest@majraarchery.com',
+                            phone: this.form.phone,
+                            nric: this.form.ic_number,
+                            event_purpose: this.form.event_purpose,
+                            estimated_pax: this.form.pax,
+                            start_date: this.form.start_date,
+                            end_date: this.form.end_date,
+                            start_time: this.form.start_time,
+                            end_time: this.form.end_time,
+                            equipment: equipmentPayload,
+                            payment_method: this.form.payment_method
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        const msg = data.message || 'Gagal menyimpan tempahan. Sila semak maklumat anda.';
+                        alert(msg);
+                        this.submitting = false;
+                        return;
+                    }
+
+                    this.bookingId = data.booking_ref;
+                    this.step = 6;
+                } catch (err) {
+                    alert('Ralat sambungan ke server. Sila cuba lagi.');
+                } finally {
+                    this.submitting = false;
+                }
             },
-
-            // downloadPDF() {
-            //     const el = document.getElementById('pdf-receipt-box');
-                
-            //     // Scroll to top briefly so html2canvas doesn't clip the bottom
-            //     window.scrollTo(0, 0);
-
-            //     const opt = {
-            //         margin:       [0.4, 0.4, 0.4, 0.4],
-            //         filename:     this.bookingId + '_Booking_Details.pdf',
-            //         image:        { type: 'jpeg', quality: 1 },
-            //         html2canvas:  { 
-            //             scale: 2, 
-            //             useCORS: true, 
-            //             scrollY: 0,
-            //             windowWidth: 900 // Forces clean desktop width so nothing wraps or overflows
-            //         },
-            //         jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' },
-            //         pagebreak:    { mode: ['avoid-all'] }
-            //     };
-
-            //     html2pdf().set(opt).from(el).save();
-            // }
 
             downloadPDF() {
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ unit: 'pt', format: 'a4' });
 
-                // Status Badge (Clean centered text + proper pill width)
                 const badgeText = 'BOOKING CONFIRMED';
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(9);
@@ -574,7 +687,6 @@
                 doc.setTextColor(22, 101, 52);
                 doc.text(badgeText, 40 + (badgeWidth / 2), 54, { align: 'center' });
 
-                // Header Title & Subtitle
                 doc.setTextColor(22, 23, 21);
                 doc.setFontSize(18);
                 doc.setFont('helvetica', 'bold');
@@ -585,7 +697,6 @@
                 doc.setFont('helvetica', 'normal');
                 doc.text('Present your Booking Reference at the main counter upon arrival.', 40, 102);
 
-                // Top Right Booking Reference
                 doc.setTextColor(107, 114, 128);
                 doc.setFontSize(9);
                 doc.setFont('helvetica', 'bold');
@@ -596,11 +707,9 @@
                 doc.setFont('helvetica', 'bold');
                 doc.text(this.bookingId, 555, 74, { align: 'right' });
 
-                // Divider Line
                 doc.setDrawColor(234, 229, 218);
                 doc.line(40, 118, 555, 118);
 
-                // Build Table Rows
                 const rows = [
                     ['Customer Name', this.form.full_name],
                     ['NRIC Number', this.form.ic_number],
@@ -612,7 +721,6 @@
                     [`Entire Venue Rental (${this.totalDays()} day(s) × RM 300.00)`, `RM ${this.venueTotal().toFixed(2)}`]
                 ];
 
-                // Add any rented bows
                 this.bows.filter(b => b.qty > 0).forEach(b => {
                     rows.push([
                         `${b.qty}x ${b.name} (${this.totalDays()} day(s))`,
@@ -620,9 +728,15 @@
                     ]);
                 });
 
+                if (this.discountAmount() > 0) {
+                    rows.push([
+                        `Member Discount (${this.memberDiscountRate}%)`,
+                        `- RM ${this.discountAmount().toFixed(2)}`
+                    ]);
+                }
+
                 rows.push(['Payment Status', `PAID (${this.form.payment_method})`]);
 
-                // Render Details Table
                 doc.autoTable({
                     startY: 135,
                     margin: { left: 40, right: 40 },
@@ -651,7 +765,7 @@
                     },
                     didParseCell: function(data) {
                         if (data.row.index === rows.length - 1 && data.column.index === 1) {
-                            data.cell.styles.textColor = [22, 101, 52]; // Green PAID text
+                            data.cell.styles.textColor = [22, 101, 52];
                         }
                         if (data.section === 'foot' && data.column.index === 1) {
                             data.cell.styles.halign = 'right';

@@ -1,14 +1,21 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingController;
+use Illuminate\Support\Facades\Route;
 
 // Public pages
 Route::view('/', 'home')->name('home');
-Route::view('/book', 'booking')->name('book');
-Route::view('/booking', 'booking')->name('booking');
 Route::view('/register', 'register')->name('register');
+
+// 6-Step Booking Wizard (Live dari MySQL)
+Route::get('/booking', [BookingController::class, 'create'])->name('booking');
+Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+Route::post('/booking/check-member', [BookingController::class, 'checkMember'])->name('booking.check-member');
+
+// Redirect /book ke /booking supaya link lama tetap jalan
+Route::redirect('/book', '/booking')->name('book');
 
 // Unified Auth (Login & Logout)
 Route::middleware('guest')->group(function () {
@@ -27,6 +34,7 @@ Route::middleware('auth')->group(function () {
         abort_unless(auth()->user()->role === 'member', 403);
         return view('member.dashboard');
     })->name('member.dashboard');
+
     Route::post('/admin/members', [AdminDashboardController::class, 'storeMember'])
         ->name('admin.members.store');
     Route::delete('/admin/members/{user}', [AdminDashboardController::class, 'destroyMember'])
@@ -38,4 +46,3 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/bookings/{booking}', [AdminDashboardController::class, 'destroyBooking'])
         ->name('admin.bookings.destroy');
 });
-
