@@ -496,10 +496,10 @@
                     const data = await res.json();
                     if (data.valid) {
                         this.memberDiscountRate = data.discount_rate;
-                        this.memberMessage = `Ahli aktif dijumpai (${data.full_name}) — Diskaun ${data.discount_rate}% akan dikenakan!`;
+                        this.memberMessage = `Member not found (${data.full_name}) — Discount ${data.discount_rate}% will be applied!`;
                     } else {
                         this.memberDiscountRate = 0;
-                        this.memberMessage = 'Bukan ahli berdaftar (kadar harga biasa).';
+                        this.memberMessage = 'Not a registered member (standard pricing).';
                     }
                 } catch (e) {
                     this.memberDiscountRate = 0;
@@ -658,7 +658,7 @@
                     const data = await res.json();
 
                     if (!res.ok) {
-                        const msg = data.message || 'Gagal menyimpan tempahan. Sila semak maklumat anda.';
+                        const msg = data.message || 'Failed to save booking. Please check your information.';
                         alert(msg);
                         this.submitting = false;
                         return;
@@ -667,7 +667,7 @@
                     this.bookingId = data.booking_ref;
                     this.step = 6;
                 } catch (err) {
-                    alert('Ralat sambungan ke server. Sila cuba lagi.');
+                    alert('Error connecting to server. Please try again.');
                 } finally {
                     this.submitting = false;
                 }
