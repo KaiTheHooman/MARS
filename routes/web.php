@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\MemberDashboardController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
@@ -30,10 +31,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
 
-    Route::get('/member/dashboard', function () {
-        abort_unless(auth()->user()->role === 'member', 403);
-        return view('member.dashboard');
-    })->name('member.dashboard');
+    Route::get('/member/dashboard', [MemberDashboardController::class, 'index'])
+        ->name('member.dashboard');
 
     Route::post('/admin/members', [AdminDashboardController::class, 'storeMember'])
         ->name('admin.members.store');

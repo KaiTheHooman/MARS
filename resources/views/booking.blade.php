@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="{{ asset('js/receipt.js') }}?v=2"></script>
 </head>
 <body>
     <!-- Top Navbar -->
@@ -516,7 +516,7 @@
                 );
 
                 if (conflict) {
-                    this.dateConflictError = 'Maaf, tarikh yang dipilih bertembung dengan tempahan sedia ada. Sila pilih tarikh lain.';
+                    this.dateConflictError = 'Date is occupied. Please select another date range.';
                     return true;
                 }
                 return false;
@@ -674,106 +674,25 @@
             },
 
             downloadPDF() {
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+                const selectedEquipment = this.bows
+                    .filter(b => b.qty > 0)
+                    .map(b => `${b.qty}x ${b.name} (RM ${b.rate.toFixed(2)}/day)`);
 
-                const badgeText = 'BOOKING CONFIRMED';
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(9);
-                const badgeWidth = doc.getTextWidth(badgeText) + 28;
-
-                doc.setFillColor(220, 252, 231);
-                doc.roundedRect(40, 40, badgeWidth, 22, 11, 11, 'F');
-                doc.setTextColor(22, 101, 52);
-                doc.text(badgeText, 40 + (badgeWidth / 2), 54, { align: 'center' });
-
-                doc.setTextColor(22, 23, 21);
-                doc.setFontSize(18);
-                doc.setFont('helvetica', 'bold');
-                doc.text('Majra Archery Shop — Booking Details', 40, 84);
-
-                doc.setTextColor(107, 114, 128);
-                doc.setFontSize(10);
-                doc.setFont('helvetica', 'normal');
-                doc.text('Present your Booking Reference at the main counter upon arrival.', 40, 102);
-
-                doc.setTextColor(107, 114, 128);
-                doc.setFontSize(9);
-                doc.setFont('helvetica', 'bold');
-                doc.text('BOOKING REFERENCE', 555, 52, { align: 'right' });
-
-                doc.setTextColor(18, 19, 17);
-                doc.setFontSize(18);
-                doc.setFont('helvetica', 'bold');
-                doc.text(this.bookingId, 555, 74, { align: 'right' });
-
-                doc.setDrawColor(234, 229, 218);
-                doc.line(40, 118, 555, 118);
-
-                const rows = [
-                    ['Customer Name', this.form.full_name],
-                    ['NRIC Number', this.form.ic_number],
-                    ['Contact Number', this.form.phone],
-                    ['Category', this.form.category + (this.form.org_name ? ` (${this.form.org_name})` : '')],
-                    ['Event Purpose', `${this.form.event_purpose} (${this.form.pax} pax)`],
-                    ['Booking Dates', `${this.form.start_date} to ${this.form.end_date} (${this.totalDays()} ${this.totalDays() > 1 ? 'Days' : 'Day'})`],
-                    ['Time', `${this.formatTime(this.form.start_time)} – ${this.formatTime(this.form.end_time)}`],
-                    [`Entire Venue Rental (${this.totalDays()} day(s) × RM 300.00)`, `RM ${this.venueTotal().toFixed(2)}`]
-                ];
-
-                this.bows.filter(b => b.qty > 0).forEach(b => {
-                    rows.push([
-                        `${b.qty}x ${b.name} (${this.totalDays()} day(s))`,
-                        `RM ${(b.qty * b.rate * this.totalDays()).toFixed(2)}`
-                    ]);
+                window.generateMajraReceipt({
+                    ref: this.bookingId,
+                    status: 'CONFIRMED',
+                    name: this.form.full_name,
+                    nric: this.form.ic_number,
+                    phone: this.form.phone,
+                    purpose: this.form.event_purpose,
+                    pax: this.form.pax,
+                    dates: this.formatDateRange(),
+                    time: `${this.formatTime(this.form.start_time)} - ${this.formatTime(this.form.end_time)}`,
+                    equipment: selectedEquipment,
+                    payment_method: this.form.payment_method,
+                    discount: this.discountAmount(),
+                    total: this.grandTotal()
                 });
-
-                if (this.discountAmount() > 0) {
-                    rows.push([
-                        `Member Discount (${this.memberDiscountRate}%)`,
-                        `- RM ${this.discountAmount().toFixed(2)}`
-                    ]);
-                }
-
-                rows.push(['Payment Status', `PAID (${this.form.payment_method})`]);
-
-                doc.autoTable({
-                    startY: 135,
-                    margin: { left: 40, right: 40 },
-                    body: rows,
-                    foot: [['Total Paid', `RM ${this.grandTotal().toFixed(2)}`]],
-                    theme: 'plain',
-                    styles: {
-                        font: 'helvetica',
-                        fontSize: 10.5,
-                        cellPadding: { top: 10, bottom: 10, left: 14, right: 14 },
-                        fillColor: [250, 248, 243],
-                        textColor: [22, 23, 21],
-                        lineColor: [234, 229, 218],
-                        lineWidth: { bottom: 0.5 }
-                    },
-                    columnStyles: {
-                        0: { fontStyle: 'normal', textColor: [55, 65, 81] },
-                        1: { halign: 'right', fontStyle: 'bold' }
-                    },
-                    footStyles: {
-                        fillColor: [250, 248, 243],
-                        textColor: [18, 19, 17],
-                        fontSize: 13,
-                        fontStyle: 'bold',
-                        cellPadding: { top: 14, bottom: 14, left: 14, right: 14 }
-                    },
-                    didParseCell: function(data) {
-                        if (data.row.index === rows.length - 1 && data.column.index === 1) {
-                            data.cell.styles.textColor = [22, 101, 52];
-                        }
-                        if (data.section === 'foot' && data.column.index === 1) {
-                            data.cell.styles.halign = 'right';
-                        }
-                    }
-                });
-
-                doc.save(`${this.bookingId}_Booking_Details.pdf`);
             }
         }
     }

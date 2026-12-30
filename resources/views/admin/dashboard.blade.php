@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="{{ asset('js/receipt.js') }}"></script>
 </head>
 <body>
 
@@ -142,17 +143,24 @@
                                     >Edit</button>
 
                                     @php
+                                        $equipmentList = $booking->equipment->isEmpty()
+                                            ? 'Venue only'
+                                            : $booking->equipment->map(fn($eq) => $eq->pivot->quantity . 'x ' . $eq->name . ' (RM ' . number_format($eq->rate_per_day, 2) . '/day)')->values()->toArray();
+
                                         $receiptData = [
                                             'ref' => $booking->booking_ref,
-                                            'name' => $booking->full_name,
-                                            'event' => $booking->event_purpose,
-                                            'pax' => $booking->estimated_pax,
-                                            'start_date' => \Carbon\Carbon::parse($booking->start_date)->format('d M Y'),
-                                            'end_date' => \Carbon\Carbon::parse($booking->end_date)->format('d M Y'),
-                                            'time' => \Carbon\Carbon::parse($booking->start_time)->format('g:i A') . ' - ' . \Carbon\Carbon::parse($booking->end_time)->format('g:i A'),
                                             'status' => strtoupper($booking->status),
-                                            'total' => number_format($booking->total_amount, 2),
-                                            'equipment' => $booking->equipment->map(fn($eq) => $eq->pivot->quantity . 'x ' . $eq->name . ' (RM ' . number_format($eq->rate_per_day, 2) . '/day)')->values()->toArray(),
+                                            'name' => $booking->full_name,
+                                            'nric' => $booking->nric,
+                                            'phone' => $booking->contact_number,
+                                            'purpose' => $booking->event_purpose,
+                                            'pax' => $booking->estimated_pax,
+                                            'dates' => \Carbon\Carbon::parse($booking->start_date)->format('d M Y') . ($booking->start_date != $booking->end_date ? ' to ' . \Carbon\Carbon::parse($booking->end_date)->format('d M Y') : ''),
+                                            'time' => \Carbon\Carbon::parse($booking->start_time)->format('g:i A') . ' - ' . \Carbon\Carbon::parse($booking->end_time)->format('g:i A'),
+                                            'equipment' => $equipmentList,
+                                            'payment_method' => $booking->payment->payment_method ?? '-',
+                                            'discount' => (float) ($booking->discount_amount ?? 0),
+                                            'total' => (float) $booking->total_amount,
                                         ];
                                     @endphp
 
@@ -160,7 +168,8 @@
                                         type="button"
                                         class="action-link action-pdf"
                                         style="background:none; border:none; cursor:pointer; font-family:inherit;"
-                                        onclick='downloadReceipt(@json($receiptData))'
+                                        data-receipt="{{ json_encode($receiptData) }}"
+                                        onclick="window.generateMajraReceipt(JSON.parse(this.dataset.receipt))"
                                     >PDF</button>
 
                                     <form
@@ -494,103 +503,6 @@
 
         function closeEditModal() {
             document.getElementById('editBookingModal').style.display = 'none';
-        }
-
-        function downloadReceipt(data) {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-
-            // Header Hitam / Tema Majra Archery
-            doc.setFillColor(18, 19, 17);
-            doc.rect(0, 0, 210, 42, 'F');
-
-            doc.setTextColor(250, 204, 21); // Kuning emas
-            doc.setFontSize(22);
-            doc.setFont(undefined, 'bold');
-            doc.text('MAJRA ARCHERY SHOP', 20, 22);
-
-            doc.setTextColor(255, 255, 255);
-            doc.setFontSize(10);
-            doc.setFont(undefined, 'normal');
-            doc.text('OFFICIAL BOOKING RECEIPT', 20, 31);
-            doc.text('Ref: ' + data.ref, 190, 22, { align: 'right' });
-            doc.text('Status: ' + data.status, 190, 31, { align: 'right' });
-
-            // Maklumat Pelanggan & Tempahan
-            doc.setTextColor(18, 19, 17);
-            let y = 58;
-
-            doc.setFontSize(11);
-            doc.setFont(undefined, 'bold');
-            doc.text('CUSTOMER & EVENT DETAILS', 20, y);
-            y += 4;
-            doc.setDrawColor(234, 229, 218);
-            doc.line(20, y, 190, y);
-            y += 10;
-
-            doc.setFontSize(10);
-            doc.setFont(undefined, 'normal');
-            const details = [
-                ['Customer Name', data.name],
-                ['Event Purpose', data.event + ' (' + data.pax + ' pax)'],
-                ['Booking Date', data.start_date + (data.start_date !== data.end_date ? ' to ' + data.end_date : '')],
-                ['Time Slot', data.time],
-            ];
-
-            details.forEach(([label, value]) => {
-                doc.setFont(undefined, 'bold');
-                doc.text(label + ':', 20, y);
-                doc.setFont(undefined, 'normal');
-                doc.text(String(value), 65, y);
-                y += 8;
-            });
-
-            // Peralatan / Venue
-            y += 8;
-            doc.setFontSize(11);
-            doc.setFont(undefined, 'bold');
-            doc.text('RENTAL BREAKDOWN', 20, y);
-            y += 4;
-            doc.line(20, y, 190, y);
-            y += 10;
-
-            doc.setFontSize(10);
-            doc.setFont(undefined, 'normal');
-            doc.text('- Venue Rental (Majra Archery Range)', 20, y);
-            y += 8;
-
-            if (data.equipment && data.equipment.length > 0) {
-                data.equipment.forEach(item => {
-                    doc.text('- ' + item, 20, y);
-                    y += 8;
-                });
-            } else {
-                doc.setTextColor(107, 114, 128);
-                doc.text('  (No additional bow equipment rented)', 20, y);
-                doc.setTextColor(18, 19, 17);
-                y += 8;
-            }
-
-            // Kotak Jumlah Bayaran
-            y += 10;
-            doc.setFillColor(250, 248, 243);
-            doc.setDrawColor(234, 229, 218);
-            doc.rect(20, y, 170, 20, 'FD');
-
-            doc.setFontSize(12);
-            doc.setFont(undefined, 'bold');
-            doc.text('TOTAL AMOUNT', 28, y + 13);
-            doc.setFontSize(14);
-            doc.text('RM ' + data.total, 182, y + 13, { align: 'right' });
-
-            // Footer
-            doc.setFontSize(9);
-            doc.setFont(undefined, 'normal');
-            doc.setTextColor(107, 114, 128);
-            doc.text('Thank you for booking with Majra Archery Shop!', 105, 272, { align: 'center' });
-            doc.text('Operating Hours: 8:00 AM - 9:00 PM Daily  |  Generated automatically', 105, 278, { align: 'center' });
-
-            doc.save('Receipt-' + data.ref + '.pdf');
         }
     </script>
 </body>
