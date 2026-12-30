@@ -11,22 +11,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
-
     <!-- Top Navbar -->
-    <header class="navbar">
-        <div class="navbar-container">
-            <a href="{{ route('home') }}" class="logo">
-                <img src="{{ asset('images/majra-logo.png') }}" alt="Majra Archery Shop">
-            </a>
-
-            <nav class="nav-links">
-                <a href="{{ route('home') }}">Home</a>
-                <a href="{{ route('book') }}" class="active">Book</a>
-                <a href="{{ route('home') }}#support">Support</a>
-                <a href="#" class="btn-login">Login</a>
-            </nav>
-        </div>
-    </header>
+    @include('partials.header')
 
     <!-- Alpine Wrapper covering both the Full-Width Stepper Bar & Main Booking Card -->
     <div x-data="majraBooking()">

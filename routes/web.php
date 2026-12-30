@@ -1,12 +1,30 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminDashboardController;
 
+// Public pages
 Route::view('/', 'home')->name('home');
 Route::view('/book', 'booking')->name('book');
-Route::get('/login', function () {
-    return view('login');
-})->name('login');
-Route::get('/register', function () {
-    return view('register');
-})->name('register');
+Route::view('/booking', 'booking')->name('booking');
+Route::view('/register', 'register')->name('register');
+
+// Unified Auth (Login & Logout)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+});
+
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// Protected Dashboards (guna auth sebenar dari MySQL)
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('admin.dashboard');
+
+    Route::get('/member/dashboard', function () {
+        abort_unless(auth()->user()->role === 'member', 403);
+        return view('member.dashboard');
+    })->name('member.dashboard');
+});

@@ -10,10 +10,7 @@
 <body class="auth-body">
 
     <!-- Minimal Header -->
-    <header class="auth-header">
-        <a href="{{ route('home') }}" class="auth-brand">Majra Archery Shop</a>
-        <a href="{{ route('home') }}" class="auth-back-link">&larr; Back to Home</a>
-    </header>
+    @include('partials.header')
 
     <!-- Centered Register Card -->
     <main class="auth-wrapper">

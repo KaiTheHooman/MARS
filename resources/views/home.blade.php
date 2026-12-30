@@ -8,22 +8,8 @@
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
 </head>
 <body>
-
-    <!-- Top Navbar -->
-    <header class="navbar">
-        <div class="navbar-container">
-            <a href="{{ route('home') }}" class="logo">
-                <img src="{{ asset('images/majra-logo.png') }}" alt="Majra Archery Shop">
-            </a>
-
-            <nav class="nav-links">
-                <a href="{{ route('home') }}" class="active">Home</a>
-                <a href="{{ route('book') }}">Book</a>
-                <a href="#support">Support</a>
-                <a href="{{ route('login') }}" class="btn-login">Login</a>
-            </nav>
-        </div>
-    </header>
+    @include('partials.header')
+   
 
     <!-- Main Homepage Content -->
     <main class="main-container">
