@@ -9,7 +9,6 @@
         <nav class="nav-links">
             <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
             <a href="{{ route('booking') }}" class="{{ request()->routeIs('booking') || request()->routeIs('book') ? 'active' : '' }}">Book</a>
-            <a href="{{ route('home') }}#support">Support</a>
 
             @auth
                 @if(auth()->user()->role === 'admin')

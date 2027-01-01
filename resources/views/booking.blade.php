@@ -60,7 +60,7 @@
                         <div>
                             <label class="form-label">NRIC Number *</label>
                             <div style="display: flex; gap: 8px;">
-                                <input type="text" class="form-input" x-model="form.ic_number" @blur="verifyMemberNric()" placeholder="e.g., 950812-10-5544">
+                                <input type="text" class="form-input" x-model="form.ic_number" @input="formatIc($event)" maxlength="14" inputmode="numeric" @blur="verifyMemberNric()" placeholder="e.g., 950812-10-5544">
                                 <button type="button" class="btn-outline" style="white-space: nowrap; padding: 0 14px;" @click="verifyMemberNric()">Check</button>
                             </div>
                             <p x-show="memberMessage"
@@ -340,12 +340,73 @@
 
                     <div class="form-actions">
                         <button type="button" class="btn-outline" @click="step = 4">&larr; Back</button>
-                        <button type="button" class="btn-dark" :disabled="submitting" @click="confirmBooking()">
+                        <button type="button" class="btn-dark" :disabled="submitting" @click="openGateway()">
                             <span x-show="!submitting">Confirm &amp; Pay Now &rarr;</span>
                             <span x-show="submitting">Processing...</span>
                         </button>
                     </div>
                 </div>
+
+                    <!-- MOCK PAYMENT GATEWAY (demo sahaja, tiada duit sebenar) -->
+                    <div x-show="showGateway" style="display: none; position: fixed; inset: 0; z-index: 1000; background: #EEF0F3; color: #121311; overflow-y: auto; padding: 32px 16px;">
+                        <style>@keyframes gw-spin { to { transform: rotate(360deg); } }</style>
+                        <div style="max-width: 440px; margin: 0 auto; background: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+                            <div style="background: #0F2A4A; color: #ffffff; padding: 16px 24px; display: flex; justify-content: space-between; gap: 12px;">
+                                <strong>MajraPay (DEMO)</strong>
+                                <span style="font-size: 13px;" x-text="'Time left ' + gwClock()"></span>
+                            </div>
+                            <div style="background: #FEF9C3; font-size: 12px; text-align: center; padding: 6px;">Simulation only. Do not enter real banking details.</div>
+
+                            <div style="padding: 24px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6B7280;"><span>Merchant</span><span>Majra Archery Shop</span></div>
+                                <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6B7280;"><span>Method</span><span x-text="form.payment_method"></span></div>
+                                <div style="font-size: 28px; font-weight: 700; margin: 10px 0 18px; border-bottom: 1px solid #E5E7EB; padding-bottom: 14px;" x-text="'RM ' + grandTotal().toFixed(2)"></div>
+
+                                <div x-show="gwStep === 'start' && isFpx()">
+                                    <label class="form-label">Select Bank</label>
+                                    <select class="form-select" x-model="bank">
+                                        <option value="">-- Choose your bank --</option>
+                                        <option>Maybank2u</option>
+                                        <option>CIMB Clicks</option>
+                                        <option>Bank Islam</option>
+                                        <option>RHB Now</option>
+                                        <option>Public Bank</option>
+                                    </select>
+                                </div>
+
+                                <div x-show="gwStep === 'start' && !isFpx()" style="text-align: center;">
+                                    <div style="width: 160px; height: 160px; margin: 0 auto; border: 2px dashed #9CA3AF; display: flex; align-items: center; justify-content: center; color: #6B7280;">DEMO QR</div>
+                                    <p style="font-size: 12px; margin-top: 8px;">Pretend to scan with your eWallet, then continue.</p>
+                                </div>
+
+                                <div x-show="gwStep === 'login'">
+                                    <strong x-text="isFpx() ? bank + ' (demo login)' : 'eWallet (demo login)'"></strong>
+                                    <label class="form-label" style="margin-top: 12px;">Username</label>
+                                    <input class="form-select" type="text" value="demo_user" readonly>
+                                    <label class="form-label" style="margin-top: 12px;">Password</label>
+                                    <input class="form-select" type="password" value="demo1234" readonly>
+                                </div>
+
+                                <div x-show="gwStep === 'tac'">
+                                    <strong>Enter verification code</strong>
+                                    <p style="font-size: 13px; color: #6B7280;">Demo code: 123456</p>
+                                    <input class="form-select" type="text" inputmode="numeric" maxlength="6" x-model="tac" placeholder="6-digit code">
+                                    <p style="font-size: 13px; color: #B91C1C;" x-show="gwError" x-text="gwError"></p>
+                                </div>
+
+                                <div x-show="gwStep === 'processing' || gwStep === 'success'" style="text-align: center; padding: 16px 0;">
+                                    <div x-show="gwStep === 'processing'" style="width: 48px; height: 48px; margin: 0 auto; border: 5px solid #E5E7EB; border-top-color: #0F2A4A; border-radius: 50%; animation: gw-spin 1s linear infinite;"></div>
+                                    <div x-show="gwStep === 'success'" style="font-size: 48px; color: #166534;">&#10003;</div>
+                                    <p x-text="gwStep === 'success' ? 'Payment successful. Redirecting...' : 'Processing payment. Please do not close this page.'"></p>
+                                </div>
+
+                                <div class="form-actions" style="margin-top: 20px;" x-show="['start', 'login', 'tac'].includes(gwStep)">
+                                    <button type="button" class="btn-outline" @click="closeGateway()">Cancel</button>
+                                    <button type="button" class="btn-dark" @click="gwNext()" x-text="gwStep === 'tac' ? 'Confirm Payment' : 'Continue'"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                 <!-- ========================================== -->
                 <!-- STEP 6: Status & Booking Reference         -->
@@ -453,6 +514,13 @@
             dateConflictError: '',
             bookingId: '',
             submitting: false,
+            showGateway: false,
+            bank: '',
+            gwStep: 'start',
+            gwError: '',
+            tac: '',
+            gwSeconds: 300,
+            gwTimer: null,
             memberDiscountRate: 0,
             memberMessage: '',
             bookedDates: @json($bookedDatesJson),
@@ -476,6 +544,14 @@
                 agreed: false
             },
 
+            // Nombor sahaja, max 12 digit, auto letak dash: 950812-10-5544
+            formatIc(e) {
+                const d = e.target.value.replace(/\D/g, '').slice(0, 12);
+                const ic = [d.slice(0, 6), d.slice(6, 8), d.slice(8)].filter(Boolean).join('-');
+                e.target.value = ic;
+                this.form.ic_number = ic;
+            },
+
             async verifyMemberNric() {
                 if (!this.form.ic_number) {
                     this.memberDiscountRate = 0;
@@ -496,7 +572,7 @@
                     const data = await res.json();
                     if (data.valid) {
                         this.memberDiscountRate = data.discount_rate;
-                        this.memberMessage = `Member not found (${data.full_name}) — Discount ${data.discount_rate}% will be applied!`;
+                        this.memberMessage = `Member found (${data.full_name}) — Discount ${data.discount_rate}% will be applied!`;
                     } else {
                         this.memberDiscountRate = 0;
                         this.memberMessage = 'Not a registered member (standard pricing).';
@@ -525,6 +601,10 @@
             goStep2() {
                 if (!this.form.full_name || !this.form.ic_number || !this.form.phone) {
                     alert('Please fill in Full Name, NRIC Number, and Contact Number.');
+                    return;
+                }
+                if (this.form.ic_number.length !== 14) {
+                    alert('NRIC must be 12 digits.');
                     return;
                 }
                 if (this.form.category !== 'Individual' && !this.form.org_name) {
@@ -617,12 +697,73 @@
                 return `${hour12}:${m} ${ampm}`;
             },
 
-            async confirmBooking() {
+            openGateway() {
                 if (!this.form.agreed) {
                     alert('Please tick the confirmation checkbox first.');
                     return;
                 }
+                this.bank = '';
+                this.tac = '';
+                this.gwError = '';
+                this.gwStep = 'start';
+                this.gwSeconds = 300;
+                this.showGateway = true;
 
+                clearInterval(this.gwTimer);
+                this.gwTimer = setInterval(() => {
+                    this.gwSeconds--;
+                    if (this.gwSeconds <= 0) {
+                        this.closeGateway();
+                        alert('Payment session expired. Please try again.');
+                    }
+                }, 1000);
+            },
+
+            closeGateway() {
+                clearInterval(this.gwTimer);
+                this.showGateway = false;
+            },
+
+            isFpx() {
+                return this.form.payment_method === 'FPX Online Banking';
+            },
+
+            gwClock() {
+                const m = Math.floor(this.gwSeconds / 60);
+                const sec = String(this.gwSeconds % 60).padStart(2, '0');
+                return `${m}:${sec}`;
+            },
+
+            async gwNext() {
+                if (this.gwStep === 'start') {
+                    if (this.isFpx() && !this.bank) {
+                        alert('Please choose your bank.');
+                        return;
+                    }
+                    this.gwStep = 'login';
+                } else if (this.gwStep === 'login') {
+                    this.gwStep = 'tac';
+                } else if (this.gwStep === 'tac') {
+                    if (this.tac !== '123456') {
+                        this.gwError = 'Wrong code. Use 123456.';
+                        return;
+                    }
+                    clearInterval(this.gwTimer);
+                    this.gwStep = 'processing';
+                    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+                    await wait(2000);
+                    await this.confirmBooking();
+
+                    // confirmBooking() tukar ke step 6 hanya kalau berjaya simpan
+                    if (this.step === 6) {
+                        this.gwStep = 'success';
+                        await wait(1500);
+                    }
+                    this.showGateway = false;
+                }
+            },
+
+            async confirmBooking() {
                 this.submitting = true;
 
                 // Bina object equipment [equipment_id => qty]
