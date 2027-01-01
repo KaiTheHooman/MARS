@@ -1,58 +1,343 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MAJRA_ARCHERY
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel-based Archery Management System.
 
-## About Laravel
+This guide explains how to clone, configure, install dependencies, and run the MAJRA_ARCHERY system on a local Windows machine.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Requirements
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Make sure the following software is installed:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP (compatible with the project's Laravel version)
+- Composer
+- Node.js and npm
+- Git
+- XAMPP
+- Visual Studio Code (recommended)
 
-## Learning Laravel
+## 2. Clone the Repository
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Open VS Code and launch the PowerShell terminal.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Navigate to your preferred project directory:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+cd C:\Users\YourName\Desktop
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Clone the repository:
 
-## Contributing
+```powershell
+git clone https://github.com/USERNAME/majra_archery.git
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Navigate into the project folder:
 
-## Code of Conduct
+```powershell
+cd majra_archery
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Make sure you are inside the Laravel project root directory, where `artisan` and `composer.json` are located.
 
-## Security Vulnerabilities
+## 3. Install PHP Dependencies
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Run the following command:
 
-## License
+```powershell
+composer install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This installs the PHP dependencies specified in `composer.json` and `composer.lock`.
+
+It will also generate the `vendor` directory required by Laravel.
+
+## 4. Install JavaScript Dependencies
+
+Run:
+
+```powershell
+npm.cmd install
+```
+
+**Important:** Use `npm.cmd` instead of `npm` when using Windows PowerShell if script execution restrictions prevent npm from running.
+
+This installs the JavaScript dependencies specified in `package.json` and generates the `node_modules` directory.
+
+## 5. Configure Environment Variables
+
+Create your local environment configuration file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+If a `.env` file already exists, do not overwrite it.
+
+Open `.env` in Visual Studio Code.
+
+Configure the database connection according to your local XAMPP MySQL configuration.
+
+Example:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=majra_archery
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+**Note:**
+- Make sure Apache and MySQL are running in XAMPP.
+- Create an empty database named `majra_archery` using phpMyAdmin.
+- Adjust the username, password, and port if your local MySQL configuration differs.
+
+## 6. Generate Laravel Application Key
+
+Run:
+
+```powershell
+php artisan key:generate
+```
+
+This generates a unique application encryption key in your local `.env` file.
+
+## 7. Run Database Migrations
+
+To create the database tables, execute:
+
+```powershell
+php artisan migrate
+```
+
+Laravel will automatically create the database structure based on the migration files included in the repository.
+
+You do not need to manually create the tables.
+
+### Database Seeders (If Applicable)
+
+If the project includes database seeders, execute:
+
+```powershell
+php artisan db:seed
+```
+
+Alternatively, migrations and seeders can be executed together on a fresh database:
+
+```powershell
+php artisan migrate --seed
+```
+
+Seeders populate the database with predefined initial records.
+
+**Important:** Migrations recreate the database structure, but they do not automatically transfer existing records from another developer's local database.
+
+## 8. Create Storage Symbolic Link
+
+Run:
+
+```powershell
+php artisan storage:link
+```
+
+This creates the symbolic link required for Laravel's public storage functionality, if used by the application.
+
+## 9. Build Frontend Assets
+
+Run:
+
+```powershell
+npm.cmd run build
+```
+
+This compiles the frontend assets using Vite.
+
+## 10. Start the Laravel Application
+
+Start the Laravel development server:
+
+```powershell
+php artisan serve
+```
+
+Open your browser and visit:
+
+http://127.0.0.1:8000
+
+The MAJRA_ARCHERY system should now be accessible locally.
+
+---
+
+# Complete Installation Commands
+
+For convenience, the following is the complete installation sequence.
+
+Execute these commands inside the project directory.
+
+```powershell
+# 1. Clone repository
+git clone https://github.com/USERNAME/majra_archery.git
+
+# 2. Enter project directory
+cd majra_archery
+
+# 3. Install PHP dependencies
+composer install
+
+# 4. Install JavaScript dependencies
+npm.cmd install
+
+# 5. Create environment file
+Copy-Item .env.example .env
+
+# 6. Generate application key
+php artisan key:generate
+
+# 7. Run database migrations
+php artisan migrate
+
+# 8. Run database seeders (if applicable)
+php artisan db:seed
+
+# 9. Create storage symbolic link
+php artisan storage:link
+
+# 10. Build frontend assets
+npm.cmd run build
+
+# 11. Start Laravel server
+php artisan serve
+```
+
+**Before running migrations:** Make sure the MySQL database has been created and the `.env` database configuration is correct.
+
+If the project does not contain seeders, skip step 8.
+
+---
+
+# Troubleshooting
+
+## 1. Missing vendor/autoload.php
+
+Error:
+
+```text
+Failed opening required 'vendor/autoload.php'
+```
+
+Solution:
+
+```powershell
+composer install
+```
+
+## 2. npm.ps1 Cannot Be Loaded
+
+Error:
+
+```text
+npm.ps1 cannot be loaded because running scripts is disabled on this system.
+```
+
+Solution:
+
+Use:
+
+```powershell
+npm.cmd install
+```
+
+Instead of:
+
+```powershell
+npm install
+```
+
+## 3. Database Connection Error
+
+Check the following:
+
+- MySQL is running in XAMPP.
+- The database exists in phpMyAdmin.
+- Database name in `.env` is correct.
+- Database username and password are correct.
+- MySQL port is correct.
+
+After changing `.env`, clear Laravel's configuration cache:
+
+```powershell
+php artisan config:clear
+```
+
+## 4. Application Key Missing
+
+Run:
+
+```powershell
+php artisan key:generate
+```
+
+## 5. Database Tables Do Not Exist
+
+Run:
+
+```powershell
+php artisan migrate
+```
+
+## 6. Frontend Assets Missing
+
+Run:
+
+```powershell
+npm.cmd install
+npm.cmd run build
+```
+
+---
+
+# Important Notes for Developers
+
+1. Never upload your actual `.env` file to GitHub.
+2. Always commit `composer.lock` and `package-lock.json`.
+3. Always commit database migration files.
+4. Commit database seeders if the system requires predefined initial records.
+5. Do not upload the `vendor` or `node_modules` directories to GitHub.
+6. Each developer should maintain their own `.env` configuration.
+7. Existing database records are not automatically transferred through GitHub.
+
+## Project Structure
+
+The repository should contain the following important directories and files:
+
+```text
+majra_archery/
+│
+├── app/
+├── bootstrap/
+├── config/
+├── database/
+│   ├── migrations/
+│   ├── seeders/
+│   └── factories/
+│
+├── public/
+├── resources/
+├── routes/
+├── storage/
+├── tests/
+│
+├── .env.example
+├── .gitignore
+├── artisan
+├── composer.json
+├── composer.lock
+├── package.json
+├── package-lock.json
+└── vite.config.js
+```
+
+**MAJRA_ARCHERY — Local Development Setup**
+
+All developers should use the same repository as the source of truth for application code, migrations, and dependencies.
