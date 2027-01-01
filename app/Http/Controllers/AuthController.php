@@ -41,7 +41,7 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'login' => 'Email/NRIC atau kata laluan tidak sah.',
+            'login' => 'Email/NRIC is not valid.',
         ])->onlyInput('login');
     }
 
